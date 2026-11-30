@@ -1008,6 +1008,7 @@ public class BrokennSettingsActivity extends Activity {
             public void onClick(View v) {
                 if (p != null) p.edit().remove("nav_tab_layout").apply();
                 valueText.setText(navSummary());
+                dirty = true;
                 dialog.dismiss();
             }
         });
