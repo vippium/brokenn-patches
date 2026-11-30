@@ -18,6 +18,17 @@ private const val LIST_FIELD_READ = "Lkf/r;->a:Ljava/util/List;"
 private const val LIST_WRAP_CALL = "Lkf/q;->c("
 
 /**
+ * The plain invoke form only encodes v0-v15, so higher registers have to use the range
+ * form or the assembled dex is rejected.
+ */
+private fun staticHookCall(register: Int, method: String): String =
+    if (register <= 15) {
+        "invoke-static {v$register}, $NAV_HOOK_CLASS->$method(Ljava/lang/Object;)V"
+    } else {
+        "invoke-static/range {v$register .. v$register}, $NAV_HOOK_CLASS->$method(Ljava/lang/Object;)V"
+    }
+
+/**
  * Two independent hook points keep this working across app updates:
  *
  * - Render side (primary): the bottom bar composable reads its item list right before
@@ -52,7 +63,7 @@ val navTabsPatch = bytecodePatch(
                     .getInstruction<TwoRegisterInstruction>(listReadIndex).registerA
                 renderMethod.addInstruction(
                     listReadIndex + 1,
-                    "invoke-static {v$listReg}, $NAV_HOOK_CLASS->processNavItems(Ljava/lang/Object;)V"
+                    staticHookCall(listReg, "processNavItems")
                 )
                 hooked = true
             }
@@ -74,11 +85,7 @@ val navTabsPatch = bytecodePatch(
                         "Customize navigation bar: unexpected invoke format at $index in ${assemblerMethod.name}"
                     )
                 }
-                assemblerMethod.addInstruction(
-                    index,
-                    "invoke-static {v$argumentRegister}, $NAV_HOOK_CLASS->" +
-                        "applyNavItems(Ljava/lang/Object;)V"
-                )
+                assemblerMethod.addInstruction(index, staticHookCall(argumentRegister, "applyNavItems"))
             }
             if (wrapIndices.isNotEmpty()) hooked = true
         }
