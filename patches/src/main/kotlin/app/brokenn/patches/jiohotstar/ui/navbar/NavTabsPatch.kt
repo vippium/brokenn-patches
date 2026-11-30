@@ -1,5 +1,6 @@
 package app.brokenn.patches.jiohotstar.ui.navbar
 
+import app.brokenn.patches.jiohotstar.misc.settings.openBrokennSettingsPatch
 import app.brokenn.patches.jiohotstar.shared.Constants.COMPATIBILITY_JIOHOTSTAR
 import app.brokenn.patches.shared.firstInstructionIndex
 import app.brokenn.patches.shared.instructionIndices
@@ -7,7 +8,9 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 
 private const val NAV_HOOK_CLASS = "Lapp/brokenn/extension/jiohotstar/navbar/NavHook;"
@@ -31,6 +34,8 @@ val navTabsPatch = bytecodePatch(
     description = "Hides and reorders buttons in the bottom navigation bar."
 ) {
     compatibleWith(COMPATIBILITY_JIOHOTSTAR)
+
+    dependsOn(openBrokennSettingsPatch)
 
     execute {
         var hooked = false
@@ -62,10 +67,16 @@ val navTabsPatch = bytecodePatch(
             }
 
             for (index in wrapIndices.sortedDescending()) {
-                val invoke = assemblerMethod.getInstruction<FiveRegisterInstruction>(index)
+                val argumentRegister = when (val invoke = assemblerMethod.getInstruction<Instruction>(index)) {
+                    is FiveRegisterInstruction -> invoke.registerC
+                    is RegisterRangeInstruction -> invoke.startRegister
+                    else -> throw IllegalStateException(
+                        "Customize navigation bar: unexpected invoke format at $index in ${assemblerMethod.name}"
+                    )
+                }
                 assemblerMethod.addInstruction(
                     index,
-                    "invoke-static {v${invoke.registerC}}, $NAV_HOOK_CLASS->" +
+                    "invoke-static {v$argumentRegister}, $NAV_HOOK_CLASS->" +
                         "applyNavItems(Ljava/lang/Object;)V"
                 )
             }
