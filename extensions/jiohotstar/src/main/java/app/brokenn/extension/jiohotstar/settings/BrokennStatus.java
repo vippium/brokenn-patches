@@ -13,6 +13,9 @@ public final class BrokennStatus {
     public static boolean feedFilter = false;
     public static void feedFilter() { feedFilter = true; }
 
+    public static boolean navbar = false;
+    public static void navbar() { navbar = true; }
+
     // Enable-call target; the patcher prepends one call per included patch.
     public static void load() {}
 }

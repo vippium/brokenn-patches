@@ -2,6 +2,7 @@ package app.brokenn.patches.jiohotstar.ui.navbar
 
 import app.brokenn.patches.jiohotstar.misc.settings.openBrokennSettingsPatch
 import app.brokenn.patches.jiohotstar.shared.Constants.COMPATIBILITY_JIOHOTSTAR
+import app.brokenn.patches.jiohotstar.shared.enableStatus
 import app.brokenn.patches.shared.firstInstructionIndex
 import app.brokenn.patches.shared.instructionIndices
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
@@ -49,6 +50,8 @@ val navTabsPatch = bytecodePatch(
     dependsOn(openBrokennSettingsPatch)
 
     execute {
+        enableStatus("navbar")
+
         var hooked = false
 
         val renderMethod = runCatching { NavRenderFingerprint.method }.getOrNull()
