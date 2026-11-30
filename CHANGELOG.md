@@ -1,3 +1,18 @@
+## [1.6.0-dev.5](https://github.com/vippium/brokenn-patches/compare/v1.6.0-dev.4...v1.6.0-dev.5) (2026-11-30)
+
+### ✨ New Features
+
+* **adguard mini:** Added `Unlock lifetime premium` patch
+* **jiohotstar:** Added `Customize navigation bar` patch
+
+### 🐛 Bug Fixes
+
+* **jiohotstar:** Watch page feature card titles are no longer bolded
+
+### 🚀 Updated App Support
+
+* **adguard mini:** `3.1.1` (new)
+
 ## [1.6.0-dev.4](https://github.com/vippium/brokenn-patches/compare/v1.6.0-dev.3...v1.6.0-dev.4) (2026-11-26)
 
 ### ✨ New Features

@@ -27,7 +27,24 @@
 ## <img src="https://cdn.simpleicons.org/android" height="20" /> Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.6.0-dev.4](https://github.com/vippium/brokenn-patches/releases/tag/v1.6.0-dev.4)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;38 patches total
+> **[v1.6.0-dev.5](https://github.com/vippium/brokenn-patches/releases/tag/v1.6.0-dev.5)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;40 patches total
+<details open>
+<summary>📦 AdGuard Content Blocker&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
+<br>
+
+**Package name:** `com.adguard.android.contentblocker`
+
+**🎯 Supported versions:**
+
+| 3.1.1 |
+| :---: |
+
+| Patch | Description |
+|:----------|:----------------:|
+| [Unlock lifetime premium](#unlock-lifetime-premium) | Unlocks the features behind the subscription paywall. |  |
+
+</details>
+
 <details open>
 <summary>📦 Hotstar TV&nbsp;&nbsp;•&nbsp;&nbsp;6 patches</summary>
 <br>
@@ -51,7 +68,7 @@
 </details>
 
 <details open>
-<summary>📦 JioHotstar&nbsp;&nbsp;•&nbsp;&nbsp;17 patches</summary>
+<summary>📦 JioHotstar&nbsp;&nbsp;•&nbsp;&nbsp;18 patches</summary>
 <br>
 
 **Package name:** `in.startv.hotstar`
@@ -65,6 +82,7 @@
 |:----------|:----------------:|
 | [Add Brokenn settings](#add-brokenn-settings) | Adds a hidden settings page, opened by double-tapping the Profile tab button. |  |
 | [Bypass signature check](#bypass-signature-check) | Bypasses app signature verification to allow API access. |  |
+| [Customize navigation bar](#customize-navigation-bar) | Hides and reorders buttons in the bottom navigation bar. |  |
 | [Enable all codecs](#enable-all-codecs) | Unlocks H.265, VP9, AV1 and 4K playback on capable devices. |  |
 | [Enable screen mirroring](#enable-screen-mirroring) | Allows playback while screen mirroring or HDMI is connected. |  |
 | [Enable screenshots](#enable-screenshots) | Allows screenshots and screen recording, including during playback. Will not work on DRM-protected content (Widevine L1). |  |
