@@ -156,9 +156,11 @@ public class BrokennSettingsActivity extends Activity {
             addFilterRow(shelvesCard);
         }
 
-        addStaticHeading(root, "NAVIGATION");
-        LinearLayout navCard = newCard(root);
-        addNavRow(navCard);
+        if (BrokennStatus.navbar) {
+            addStaticHeading(root, "NAVIGATION");
+            LinearLayout navCard = newCard(root);
+            addNavRow(navCard);
+        }
 
         LinearLayout about = addStaticSection(root, "ABOUT");
         addRow(about, "App version", appVersion());
@@ -1221,12 +1223,25 @@ public class BrokennSettingsActivity extends Activity {
                             // slot: the dragged row itself is never detached, so its
                             // touch stream survives and the drag continues. Every other
                             // row glides to its new slot with a short translation anim.
+                            // Move the crossed rows one slot at a time: moving only the
+                            // final target would leave the rows in between in their old
+                            // relative order, so a fast drag could save a different order
+                            // than the one under the finger. The dragged row itself is
+                            // never detached, so its touch stream survives the whole drag.
                             int n = list.getChildCount();
                             int[] oldSlots = new int[n];
                             for (int i = 0; i < n; i++) oldSlots[i] = i;
-                            View other = list.getChildAt(target);
-                            list.removeView(other);
-                            list.addView(other, cur);
+                            int step = target > cur ? 1 : -1;
+                            int at = cur;
+                            while (at != target) {
+                                int next = at + step;
+                                if (next < 0 || next >= n) break;
+                                View other = list.getChildAt(next);
+                                list.removeView(other);
+                                list.addView(other, at);
+                                at = list.indexOfChild(row);
+                                if (at < 0) break;
+                            }
                             for (int i = 0; i < n; i++) {
                                 View child = list.getChildAt(i);
                                 if (child == row) continue;
