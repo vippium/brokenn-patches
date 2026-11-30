@@ -29,7 +29,7 @@
 <!-- PATCHES_START EXPANDED -->
 > **[v1.6.0-dev.5](https://github.com/vippium/brokenn-patches/releases/tag/v1.6.0-dev.5)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;40 patches total
 <details open>
-<summary>📦 AdGuard Content Blocker&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
+<summary>📦 AdGuard Mini&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
 **Package name:** `com.adguard.android.contentblocker`

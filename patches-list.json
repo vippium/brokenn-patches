@@ -990,7 +990,7 @@
       "compatiblePackages": [
         {
           "packageName": "com.adguard.android.contentblocker",
-          "name": "AdGuard Content Blocker",
+          "name": "AdGuard Mini",
           "description": null,
           "apkFileType": "APK",
           "appIconColor": "#68BC71",

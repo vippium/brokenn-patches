@@ -1,6 +1,23 @@
 ## [1.6.0-dev.5](https://github.com/vippium/brokenn-patches/compare/v1.6.0-dev.4...v1.6.0-dev.5) (2026-11-30)
 
 ### ✨ New Features
+* **adguard-mini:** unlock lifetime premium ([ea69ce3](https://github.com/vippium/brokenn-patches/commit/ea69ce3f9072c7ecd512c2d03b0a082585c011e2))
+* **jiohotstar:** add `customize navigation bar` patch ([44ada90](https://github.com/vippium/brokenn-patches/commit/44ada902c8c9d3c67c60e516065d3dd51b703f53))
+
+### 🔧 Improvements
+* **dependencies:** update morphe-patcher to 2.6.0 ([3c4aba0](https://github.com/vippium/brokenn-patches/commit/3c4aba06d1563fa1f15271f6c7b3dc5381157dc1))
+
+### 🐛 Bug Fixes
+* **adguard-mini:** name the app AdGuard Mini ([88f5944](https://github.com/vippium/brokenn-patches/commit/88f5944daad5e224afe38fdfe156e5122c7d84d3))
+* **jiohotstar:** hide the navbar editor when its patch is absent and reorder drags step by step ([b7f0f19](https://github.com/vippium/brokenn-patches/commit/b7f0f1979b42c09e114cb304a5b84f4ba791fcaf))
+* **jiohotstar:** prompt for a restart after resetting the navbar layout ([2dcce06](https://github.com/vippium/brokenn-patches/commit/2dcce065784a0909867784a3993a74a7c62513fa))
+* **jiohotstar:** keep high registers on the range invoke and record navbar items from the assembler hook ([f094b9b](https://github.com/vippium/brokenn-patches/commit/f094b9be05bb654e65d4c4976b882e563a0cc2a8))
+* **jiohotstar:** gate navbar patch on the settings patch and handle range invokes ([490dda5](https://github.com/vippium/brokenn-patches/commit/490dda5fac1252261aea4f0084b11b8c6b62b942))
+* **jiohotstar:** unbold watch page feature card titles ([31b5db2](https://github.com/vippium/brokenn-patches/commit/31b5db2a61336ecc5e9bcb15b6dce7c02d175496))
+
+## [1.6.0-dev.5](https://github.com/vippium/brokenn-patches/compare/v1.6.0-dev.4...v1.6.0-dev.5) (2026-11-30)
+
+### ✨ New Features
 
 * **adguard mini:** Added `Unlock lifetime premium` patch
 * **jiohotstar:** Added `Customize navigation bar` patch
