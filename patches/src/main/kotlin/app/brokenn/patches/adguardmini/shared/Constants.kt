@@ -7,7 +7,7 @@ import app.morphe.patcher.patch.FormFactor
 
 object Constants {
     val COMPATIBILITY_ADGUARD_MINI = Compatibility(
-        name = "AdGuard Content Blocker",
+        name = "AdGuard Mini",
         packageName = "com.adguard.android.contentblocker",
         apkFileType = ApkFileType.APK,
         appIconColor = 0x68BC71,
