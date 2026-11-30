@@ -25,7 +25,7 @@ public final class NavHook {
     }
 
     public static void applyNavItems(Object list) {
-        processNavItems(list, false);
+        processNavItems(list, true);
     }
 
     public static void processNavItems(Object list) {
