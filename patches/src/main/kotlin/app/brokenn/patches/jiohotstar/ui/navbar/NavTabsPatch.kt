@@ -18,10 +18,6 @@ private const val NAV_HOOK_CLASS = "Lapp/brokenn/extension/jiohotstar/navbar/Nav
 private const val LIST_FIELD_READ = "Lkf/r;->a:Ljava/util/List;"
 private const val LIST_WRAP_CALL = "Lkf/q;->c("
 
-/**
- * The plain invoke form only encodes v0-v15, so higher registers have to use the range
- * form or the assembled dex is rejected.
- */
 private fun staticHookCall(register: Int, method: String): String =
     if (register <= 15) {
         "invoke-static {v$register}, $NAV_HOOK_CLASS->$method(Ljava/lang/Object;)V"
@@ -29,17 +25,6 @@ private fun staticHookCall(register: Int, method: String): String =
         "invoke-static/range {v$register .. v$register}, $NAV_HOOK_CLASS->$method(Ljava/lang/Object;)V"
     }
 
-/**
- * Two independent hook points keep this working across app updates:
- *
- * - Render side (primary): the bottom bar composable reads its item list right before
- *   iterating it. Processing there always matches what is displayed, whatever code
- *   path built the list.
- * - Assembler side (fallback): the coroutine that builds the item list before wrapping
- *   it into the nav state. Used when the render anchor is not found.
- *
- * Only one of them has to exist; the patch fails loudly only when neither does.
- */
 @Suppress("unused")
 val navTabsPatch = bytecodePatch(
     name = "Customize navigation bar",

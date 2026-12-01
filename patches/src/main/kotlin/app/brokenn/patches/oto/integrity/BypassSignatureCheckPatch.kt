@@ -21,7 +21,7 @@ val bypassSignatureCheckPatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_OTO)
 
     execute {
-        // The caller reads the result as a Boolean, so it has to be a pass rather than null.
+
         signatureCheck().addInstructions(
             0,
             """
@@ -32,11 +32,6 @@ val bypassSignatureCheckPatch = bytecodePatch(
     }
 }
 
-/**
- * Located through the certificate bytes it reads and the message it prints before halting, so
- * renamed classes and methods in newer builds do not matter. The crash handler shares the same
- * message but never touches the certificate.
- */
 internal fun BytecodePatchContext.signatureCheck(): MutableMethod {
     val candidates = mutableListOf<MutableMethod>()
     classDefForEach { classDef ->

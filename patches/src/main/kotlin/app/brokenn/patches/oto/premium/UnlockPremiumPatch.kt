@@ -29,7 +29,7 @@ val unlockPremiumPatch = bytecodePatch(
     execute {
         val gate = premiumGate()
         gate.returnEarly(true)
-        // The gate asks the settings store for the stored flag, which has to agree.
+
         gate.zCalls().forEach { flag -> mutableMethod(flag).returnEarly(true) }
 
         unlockMarkedItems()
@@ -37,7 +37,6 @@ val unlockPremiumPatch = bytecodePatch(
     }
 }
 
-/** Tabs, themes and options draw their lock from this flag, so nothing may report itself premium. */
 private fun BytecodePatchContext.unlockMarkedItems() {
     var patched = 0
     classDefForEach { classDef ->
@@ -52,10 +51,6 @@ private fun BytecodePatchContext.unlockMarkedItems() {
     if (patched == 0) throw PatchException("No premium marked items found")
 }
 
-/**
- * The static boolean helper that asks the settings store for the stored flag and then passes that
- * same store to an override check. Matching the shape rather than the names survives renaming.
- */
 private fun BytecodePatchContext.premiumGate(): MutableMethod {
     val candidates = mutableListOf<MutableMethod>()
     classDefForEach { classDef ->
@@ -81,7 +76,6 @@ private fun BytecodePatchContext.premiumGate(): MutableMethod {
         ?: throw PatchException("Expected one premium check, found ${candidates.size}")
 }
 
-/** The setter that stores a product's state, found by the state enum it takes and its message. */
 private fun BytecodePatchContext.forcePurchasedState() {
     val candidates = mutableListOf<Pair<MutableMethod, String>>()
     classDefForEach { classDef ->

@@ -8,13 +8,6 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.Opcode
 
-/**
- * The licence screens and the feature gates (Statistics, DNS management) read the
- * `LB/e` licence model ("MobileStatusResponse"), not the `z.Y2` state objects the
- * core manager circulates. Every `LB/e` is built from a server response, so rewriting
- * its constructor to emit a valid lifetime premium licence unlocks everything at the
- * source, exactly like a genuine response would.
- */
 @Suppress("unused")
 val unlockLifetimePremiumPatch = bytecodePatch(
     name = "Unlock lifetime premium",
@@ -27,11 +20,6 @@ val unlockLifetimePremiumPatch = bytecodePatch(
     }
 }
 
-/**
- * Appends the premium field writes to the end of the `LB/e` constructor, after the
- * original body has stored the response values, so the forced values win. `v1` is safe
- * to clobber: it is a parameter register and nothing reads the parameters past this point.
- */
 private fun BytecodePatchContext.forcePremiumState(fingerprint: Fingerprint) {
     val method = fingerprint.method
     val instructions = method.implementation?.instructions?.toList()
