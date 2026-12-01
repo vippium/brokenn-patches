@@ -1,3 +1,12 @@
+## [1.6.0-dev.6](https://github.com/vippium/brokenn-patches/compare/v1.6.0-dev.5...v1.6.0-dev.6) (2026-12-01)
+
+### ✨ New Features
+
+* **Chessis:** Added `Enable Pro` patch
+* **Google Messages:** Added `Enable One UI Conversation Design` patch
+* **JioHotstar TV:** Added patch support for TV build
+* **Oto Music:** Added `Unlock premium` patch
+
 ## [1.6.0-dev.5](https://github.com/vippium/brokenn-patches/compare/v1.6.0-dev.4...v1.6.0-dev.5) (2026-11-30)
 
 ### ✨ New Features

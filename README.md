@@ -27,7 +27,7 @@
 ## <img src="https://cdn.simpleicons.org/android" height="20" /> Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.6.0-dev.5](https://github.com/vippium/brokenn-patches/releases/tag/v1.6.0-dev.5)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;40 patches total
+> **[v1.6.0-dev.6](https://github.com/vippium/brokenn-patches/releases/tag/v1.6.0-dev.6)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;44 patches total
 <details open>
 <summary>📦 AdGuard Mini&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
@@ -46,24 +46,31 @@
 </details>
 
 <details open>
-<summary>📦 Hotstar TV&nbsp;&nbsp;•&nbsp;&nbsp;6 patches</summary>
+<summary>📦 Chessis&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
-**Package name:** `in.startv.hotstartvonly`
+**Package name:** `com.chessimprovement.chessis`
 
 **🎯 Supported versions:**
 
-| 26.08.03.3 |
+| 22.3 |
 | :---: |
 
 | Patch | Description |
 |:----------|:----------------:|
-| [Bypass signature check](#bypass-signature-check) | Bypasses app signature verification to allow API access. |  |
-| [Enable all codecs](#enable-all-codecs) | Unlocks H.265, VP9, AV1 and 4K playback on capable devices. |  |
-| [Force Dolby Vision](#force-dolby-vision) | Forces the Dolby Vision capability check to pass so DV streams are offered on capable displays. |  |
-| [Force HDR10](#force-hdr10) | Forces the HDR10 capability check to pass so HDR10 streams are offered on capable displays. |  |
-| [Premium unlock](#premium-unlock) | Unlocks premium UI features, removes subscription nudges, and enables downloads. |  |
-| [Remove ads](#remove-ads) | Removes pre-roll, mid-roll, live-match and home-feed ads. |  |
+| [Enable Pro](#enable-pro) | Unlocks the Pro membership and every feature gated behind it. |  |
+
+</details>
+
+<details open>
+<summary>📦 Google Messages&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
+<br>
+
+**Package name:** `com.google.android.apps.messaging`
+
+| Patch | Description |
+|:----------|:----------------:|
+| [Enable One UI Conversation Design](#enable-one-ui-conversation-design) | Unlocks Samsung's exclusive One UI conversation design and one-handed layout on any Android phone. |  |
 
 </details>
 
@@ -98,6 +105,29 @@
 | [Remove ads](#remove-ads) | Removes pre-roll, mid-roll, live-match and home-feed ads. |  |
 | [Remove top bar switcher](#remove-top-bar-switcher) | Removes the JioHotstar/Tadka switcher from the top of Home |  |
 | [Use system font](#use-system-font) | Replaces the bundled Inter typeface with your device's system font |  |
+
+</details>
+
+<details open>
+<summary>📺 JioHotstar TV (Android TV)&nbsp;&nbsp;•&nbsp;&nbsp;6 patches</summary>
+<br>
+
+**Package name:** `in.startv.hotstar`
+
+**🎯 Supported versions:**
+
+| 26.11.09.3 |
+| :---: |
+| Android TV build |
+
+| Patch | Description |
+|:----------|:----------------:|
+| [Bypass signature check](#bypass-signature-check) | Bypasses app signature verification to allow API access. |  |
+| [Enable all codecs](#enable-all-codecs) | Unlocks H.265, VP9, AV1 and 4K playback on capable devices. |  |
+| [Force Dolby Vision](#force-dolby-vision) | Forces the Dolby Vision capability check to pass so DV streams are offered on capable displays. |  |
+| [Force HDR10](#force-hdr10) | Enables HDR10 and HDR10+ playback on compatible devices. |  |
+| [Premium unlock](#premium-unlock) | Unlocks premium UI features, removes subscription nudges, and enables downloads. |  |
+| [Remove ads](#remove-ads) | Removes pre-roll, mid-roll, live-match and home-feed ads. |  |
 
 </details>
 
@@ -138,6 +168,24 @@
 |:----------|:----------------:|
 | [AMOLED theme](#amoled-theme) | Makes dark mode pure black for AMOLED screens, including the status and navigation bars. |  |
 | [Unlock premium](#unlock-premium) | Unlocks premium and removes Family-apps promos from the About screens. |  |
+
+</details>
+
+<details open>
+<summary>📦 Oto Music&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
+<br>
+
+**Package name:** `com.piyush.music`
+
+**🎯 Supported versions:**
+
+| 5.1.8 |
+| :---: |
+
+| Patch | Description |
+|:----------|:----------------:|
+| [Bypass signature check](#bypass-signature-check) | Stops the app from closing itself when the APK is signed with a different certificate. |  |
+| [Unlock premium](#unlock-premium) | Unlocks AutoEq, the 32-band equalizer, custom decoders, tags & covers and now playing themes. |  |
 
 </details>
 
