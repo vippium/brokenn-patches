@@ -8,5 +8,5 @@
 
 * **Chessis:** Added `Enable Pro` patch
 * **Google Messages:** Added `Enable One UI Conversation Design` patch
-* **JioHotstar TV:** Added `Remove ads`, `Bypass signature check`, `Premium unlock`, `Enable all codecs`, `Force HDR10` and `Force Dolby Vision` patches
+* **JioHotstar TV:** Added patch support for TV build
 * **Oto Music:** Added `Unlock premium` patch
