@@ -7,7 +7,7 @@ import app.brokenn.patches.hotstartv.shared.Constants.COMPATIBILITY_HOTSTAR_TV
 @Suppress("unused")
 val forceHdr10Patch = bytecodePatch(
     name = "Force HDR10",
-    description = "Forces the HDR10 capability check to pass so HDR10 streams are offered on capable displays."
+    description = "Enables HDR10 and HDR10+ playback on compatible devices."
 ) {
     compatibleWith(COMPATIBILITY_HOTSTAR_TV)
 
