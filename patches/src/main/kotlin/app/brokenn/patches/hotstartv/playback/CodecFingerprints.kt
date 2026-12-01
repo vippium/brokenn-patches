@@ -41,9 +41,7 @@ internal object IsHdr10SupportedFingerprint : Fingerprint(
         string("hdr10"),
         string("bklst"),
     ),
-    // The HDR10 check (codec hdrType 2) caches its verdict into static field
-    // `i`; the sibling HLG check (hdrType 4) caches into `j`. Both carry the
-    // same "hdr10"/"bklst" strings, so pin the match on the cache field.
+
     custom = { method, _ ->
         method.implementation?.instructions?.any { ins ->
             val ref = (ins as? ReferenceInstruction)?.reference as? FieldReference

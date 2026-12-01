@@ -1,8 +1,3 @@
-/*
- * Copyright 2025 Morphe.
- * https://github.com/vippium/brokenn-patches
- */
-
 package util
 
 import app.morphe.patcher.patch.Patch
