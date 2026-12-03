@@ -1,3 +1,9 @@
+## [1.6.0-dev.7](https://github.com/vippium/brokenn-patches/compare/v1.6.0-dev.6...v1.6.0-dev.7) (2026-12-03)
+
+### ✨ New Features
+* **sd-maid:** add `Unlock Premium` patch ([88473a9](https://github.com/vippium/brokenn-patches/commit/88473a94bf9eaa0ece00ff6c6b791451acf5892a))
+* **angry-birds-classic:** add initial patches ([579eb33](https://github.com/vippium/brokenn-patches/commit/579eb33257012fdf166e14bdadfef378a5bbe7a0))
+
 ## [1.6.0-dev.6](https://github.com/vippium/brokenn-patches/compare/v1.6.0-dev.5...v1.6.0-dev.6) (2026-12-01)
 
 ### ✨ New Features

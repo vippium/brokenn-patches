@@ -27,7 +27,7 @@
 ## <img src="https://cdn.simpleicons.org/android" height="20" /> Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.6.0-dev.6](https://github.com/vippium/brokenn-patches/releases/tag/v1.6.0-dev.6)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;44 patches total
+> **[v1.6.0-dev.7](https://github.com/vippium/brokenn-patches/releases/tag/v1.6.0-dev.7)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;49 patches total
 <details open>
 <summary>📦 AdGuard Mini&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
@@ -42,6 +42,26 @@
 | Patch | Description |
 |:----------|:----------------:|
 | [Unlock lifetime premium](#unlock-lifetime-premium) | Unlocks the features behind the subscription paywall. |  |
+
+</details>
+
+<details open>
+<summary>📦 Angry Birds Classic&nbsp;&nbsp;•&nbsp;&nbsp;4 patches</summary>
+<br>
+
+**Package name:** `com.rovio.angrybirds`
+
+**🎯 Supported versions:**
+
+| 8.0.3 |
+| :---: |
+
+| Patch | Description |
+|:----------|:----------------:|
+| [Disable Amazon Appstore redirects](#disable-amazon-appstore-redirects) | Prevents update, connection, and help prompts from redirecting to the Amazon Appstore. |  |
+| [Enable display cutout](#enable-display-cutout) | Allows the game to render into the display cutout area, removing black bars on tall aspect ratio screens. |  |
+| [Remove Amazon Appstore check](#remove-amazon-appstore-check) | Removes the Amazon Appstore licensing check so the game can launch without the Amazon Appstore installed. |  |
+| [Remove tracking](#remove-tracking) | Disables Flurry, Firebase Analytics, Facebook App Events, and install referrer tracking. |  |
 
 </details>
 
@@ -208,6 +228,23 @@
 | [Remove ads](#remove-ads) | Removes banner, native, interstitial and rewarded ads. |  |
 | [Remove unused permissions](#remove-unused-permissions) | Removes phone state, advertising id, install referrer and badge permissions. |  |
 | [Skip login](#skip-login) | Treats the app as signed in and never shows the login screen. |  |
+
+</details>
+
+<details open>
+<summary>📦 SD Maid 1 - System Cleaner&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
+<br>
+
+**Package name:** `eu.thedarken.sdm`
+
+**🎯 Supported versions:**
+
+| 5.6.3 |
+| :---: |
+
+| Patch | Description |
+|:----------|:----------------:|
+| [Unlock Premium](#unlock-premium) | Unlocks all Pro features without requiring the separate Unlocker app. |  |
 
 </details>
 
