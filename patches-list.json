@@ -1199,6 +1199,33 @@
       "options": []
     },
     {
+      "name": "Unlock Pro",
+      "description": "Unlocks full version behind the paywall without in-app purchase.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "org.cryptomator.freemium",
+          "name": "Cryptomator",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#49B04A",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "3.0.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Unlock lifetime premium",
       "description": "Unlocks the features behind the subscription paywall.",
       "default": true,
