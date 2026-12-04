@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.6.0",
+  "version": "1.6.0-dev.11",
   "patches": [
     {
       "name": "AMOLED theme",
@@ -1026,6 +1026,33 @@
           "targets": [
             {
               "version": "10.14.5",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove ads",
+      "description": "Stops ZEE5 from requesting video ads, so no pre-roll, mid-roll or DAI ad breaks are played.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.graymatrix.did",
+          "name": "ZEE5",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#8230C6",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "39.64.5",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
