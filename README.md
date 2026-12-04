@@ -27,7 +27,7 @@
 ## <img src="https://cdn.simpleicons.org/android" height="20" /> Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.6.0](https://github.com/vippium/brokenn-patches/releases/tag/v1.6.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;50 patches total
+> **[v1.7.0-dev.1](https://github.com/vippium/brokenn-patches/releases/tag/v1.7.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;51 patches total
 <details open>
 <summary>📦 AdGuard Mini&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
@@ -262,6 +262,23 @@
 | Patch | Description |
 |:----------|:----------------:|
 | [Unlock Premium](#unlock-premium) | Unlocks all Pro features without requiring the separate Unlocker app. |  |
+
+</details>
+
+<details open>
+<summary>📦 ZEE5&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
+<br>
+
+**Package name:** `com.graymatrix.did`
+
+**🎯 Supported versions:**
+
+| 39.64.5 |
+| :---: |
+
+| Patch | Description |
+|:----------|:----------------:|
+| [Remove ads](#remove-ads) | Stops ZEE5 from requesting video ads, so no pre-roll, mid-roll or DAI ad breaks are played. |  |
 
 </details>
 

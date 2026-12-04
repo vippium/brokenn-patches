@@ -1,3 +1,8 @@
+## [1.7.0-dev.1](https://github.com/vippium/brokenn-patches/compare/v1.6.0...v1.7.0-dev.1) (2026-12-04)
+
+### ✨ New Features
+* **zee5:** add initial patches ([a9cdf6e](https://github.com/vippium/brokenn-patches/commit/a9cdf6ed1c01b73a53786b53e834ad1de6057148))
+
 ## [1.6.0](https://github.com/vippium/brokenn-patches/compare/v1.5.0...v1.6.0) (2026-12-04)
 
 ### ✨ New Features
