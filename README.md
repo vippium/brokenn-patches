@@ -27,7 +27,7 @@
 ## <img src="https://cdn.simpleicons.org/android" height="20" /> Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.6.0-dev.7](https://github.com/vippium/brokenn-patches/releases/tag/v1.6.0-dev.7)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;49 patches total
+> **[v1.6.0-dev.8](https://github.com/vippium/brokenn-patches/releases/tag/v1.6.0-dev.8)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;50 patches total
 <details open>
 <summary>📦 AdGuard Mini&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
@@ -79,6 +79,23 @@
 | Patch | Description |
 |:----------|:----------------:|
 | [Enable Pro](#enable-pro) | Unlocks the Pro membership and every feature gated behind it. |  |
+
+</details>
+
+<details open>
+<summary>📦 Cryptomator&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
+<br>
+
+**Package name:** `org.cryptomator.freemium`
+
+**🎯 Supported versions:**
+
+| 3.0.0 |
+| :---: |
+
+| Patch | Description |
+|:----------|:----------------:|
+| [Unlock Pro](#unlock-pro) | Unlocks full version behind the paywall without in-app purchase. |  |
 
 </details>
 

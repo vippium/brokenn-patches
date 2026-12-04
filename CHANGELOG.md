@@ -1,3 +1,8 @@
+## [1.6.0-dev.8](https://github.com/vippium/brokenn-patches/compare/v1.6.0-dev.7...v1.6.0-dev.8) (2026-12-04)
+
+### ✨ New Features
+* **cryptomator:** add `Unlock Pro` patch ([0c391f3](https://github.com/vippium/brokenn-patches/commit/0c391f32783b7130f4af3a18cd16d8fa346d7c23))
+
 ## [1.6.0-dev.7](https://github.com/vippium/brokenn-patches/compare/v1.6.0-dev.6...v1.6.0-dev.7) (2026-12-03)
 
 ### ✨ New Features
