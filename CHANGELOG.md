@@ -1,3 +1,9 @@
+## [1.7.0-dev.1](https://github.com/vippium/brokenn-patches/compare/v1.6.0...v1.7.0-dev.1) (2026-12-06)
+
+### ✨ New Features
+* **tageditor:** add `Unlock Pro` patch ([1c4eea8](https://github.com/vippium/brokenn-patches/commit/1c4eea844b00ad37d3de0b23a7ec6d891609282f))
+* **zee5:** add initial patches ([fb59199](https://github.com/vippium/brokenn-patches/commit/fb59199728ad4e2e4bddc4a47d176648810692c5))
+
 ## [1.6.0](https://github.com/vippium/brokenn-patches/compare/v1.5.0...v1.6.0) (2026-12-04)
 
 ### ✨ New Features

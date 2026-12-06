@@ -27,7 +27,7 @@
 ## <img src="https://cdn.simpleicons.org/android" height="20" /> Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.6.0](https://github.com/vippium/brokenn-patches/releases/tag/v1.6.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;50 patches total
+> **[v1.7.0-dev.1](https://github.com/vippium/brokenn-patches/releases/tag/v1.7.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;62 patches total
 <details open>
 <summary>📦 AdGuard Mini&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
@@ -62,6 +62,24 @@
 | [Enable display cutout](#enable-display-cutout) | Allows the game to render into the display cutout area, removing black bars on tall aspect ratio screens. |  |
 | [Remove Amazon Appstore check](#remove-amazon-appstore-check) | Removes the Amazon Appstore licensing check so the game can launch without the Amazon Appstore installed. |  |
 | [Remove tracking](#remove-tracking) | Disables Flurry, Firebase Analytics, Facebook App Events, and install referrer tracking. |  |
+
+</details>
+
+<details open>
+<summary>📦 Automatic Tag Editor&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
+<br>
+
+**Package name:** `com.fillobotto.mp3tagger`
+
+**🎯 Supported versions:**
+
+| 2.4.6 |
+| :---: |
+
+| Patch | Description |
+|:----------|:----------------:|
+| [Bypass signature check](#bypass-signature-check) | Bypasses the license verification that blocks the app after installing a modified build. |  |
+| [Unlock Pro](#unlock-pro) | Unlocks the Pro membership and every feature behind the paywall. |  |
 
 </details>
 
@@ -262,6 +280,32 @@
 | Patch | Description |
 |:----------|:----------------:|
 | [Unlock Premium](#unlock-premium) | Unlocks all Pro features without requiring the separate Unlocker app. |  |
+
+</details>
+
+<details open>
+<summary>📦 ZEE5&nbsp;&nbsp;•&nbsp;&nbsp;10 patches</summary>
+<br>
+
+**Package name:** `com.graymatrix.did`
+
+**🎯 Supported versions:**
+
+| 39.64.5 |
+| :---: |
+
+| Patch | Description |
+|:----------|:----------------:|
+| [Allow Screenshots](#allow-screenshots) | Allows screenshots and screen recording, including during playback. |  |
+| [Bypass Root Detection](#bypass-root-detection) | Makes the app treat a rooted device as a normal one. |  |
+| [Disable Analytics](#disable-analytics) | Removes all analytics and tracking SDKs including Firebase, CleverTap, AppsFlyer, Mixpanel, comScore and Lotame. |  |
+| [Disable Forced Update](#disable-forced-update) | Stops the app from blocking playback behind a hard or soft update prompt. |  |
+| [Enable Background Play](#enable-background-play) | Keeps video playing in a picture-in-picture window when you leave the app. |  |
+| [Enable HEVC & 4K](#enable-hevc-4k) | Unlocks H.265 (HEVC) playback and lifts the 4K, resolution and bitrate caps on capable devices. |  |
+| [Extend Free Preview](#extend-free-preview) | Disables the free preview countdown timer and bypasses the preview-ended paywall. |  |
+| [Force HDR10](#force-hdr10) | Enables HDR10, HDR10+ and Dolby Vision playback on compatible devices. |  |
+| [Remove Ads](#remove-ads) | Removes all ads including banner, interstitial, video, and app open ads. |  |
+| [Remove Player Logo](#remove-player-logo) | Hides the ZEE5 logo shown over the player. |  |
 
 </details>
 
