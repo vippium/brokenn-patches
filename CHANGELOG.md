@@ -2,6 +2,13 @@
 
 ### ✨ New Features
 
+* **zee5:** add initial patches
+* **tageditor:** add `Unlock Pro` patch
+
+## [1.7.0-dev.1](https://github.com/vippium/brokenn-patches/compare/v1.6.0...v1.7.0-dev.1) (2026-12-06)
+
+### ✨ New Features
+
 **ZEE5** — initial patch support for `39.64.5`
 
 * `Remove Ads` — removes all ads including banner, interstitial, video and app open ads
