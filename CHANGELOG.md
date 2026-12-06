@@ -1,6 +1,28 @@
 ## [1.7.0-dev.1](https://github.com/vippium/brokenn-patches/compare/v1.6.0...v1.7.0-dev.1) (2026-12-06)
 
 ### ✨ New Features
+
+**ZEE5** — initial patch support for `39.64.5`
+
+* `Remove Ads` — removes all ads including banner, interstitial, video and app open ads
+* `Disable Analytics` — removes Firebase, CleverTap, AppsFlyer, Mixpanel, comScore and Lotame tracking
+* `Enable Background Play` — keeps video playing in picture-in-picture when you leave the app
+* `Enable HEVC & 4K` — unlocks H.265 playback and lifts the 4K, resolution and bitrate caps
+* `Force HDR10` — enables HDR10, HDR10+ and Dolby Vision on compatible devices
+* `Extend Free Preview` — disables the preview countdown and bypasses the preview-ended paywall
+* `Remove Player Logo` — hides the ZEE5 logo shown over the player
+* `Bypass Root Detection` — makes the app treat a rooted device as a normal one
+* `Allow Screenshots` — allows screenshots and screen recording, including during playback
+* `Disable Forced Update` — stops the app from blocking playback behind an update prompt
+
+**AutomaTag** — `2.4.6`
+
+* `Unlock Pro` — unlocks the Pro membership and every feature behind the paywall
+* `Bypass signature check` — stops the app from blocking itself with the "App unlicensed" dialog
+
+## [1.7.0-dev.1](https://github.com/vippium/brokenn-patches/compare/v1.6.0...v1.7.0-dev.1) (2026-12-06)
+
+### ✨ New Features
 * **tageditor:** add `Unlock Pro` patch ([1c4eea8](https://github.com/vippium/brokenn-patches/commit/1c4eea844b00ad37d3de0b23a7ec6d891609282f))
 * **zee5:** add initial patches ([fb59199](https://github.com/vippium/brokenn-patches/commit/fb59199728ad4e2e4bddc4a47d176648810692c5))
 
