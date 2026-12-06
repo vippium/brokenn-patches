@@ -300,6 +300,33 @@
       "options": []
     },
     {
+      "name": "Bypass signature check",
+      "description": "Bypasses the license verification that blocks the app after installing a modified build.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.fillobotto.mp3tagger",
+          "name": "Automatic Tag Editor",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#00A0A0",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2.4.6",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Customize navigation bar",
       "description": "Hides and reorders buttons in the bottom navigation bar.",
       "default": true,
@@ -1485,6 +1512,33 @@
           "targets": [
             {
               "version": "3.0.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock Pro",
+      "description": "Unlocks the Pro membership and every feature behind the paywall.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.fillobotto.mp3tagger",
+          "name": "Automatic Tag Editor",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#00A0A0",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2.4.6",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
