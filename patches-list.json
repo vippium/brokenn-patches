@@ -578,6 +578,33 @@
       "options": []
     },
     {
+      "name": "Enable Premium",
+      "description": "Unlocks the premium dictionary content and removes the subscription paywall.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.mobisystems.msdict.embedded.wireless.oxford.dictionaryofenglish",
+          "name": "Oxford Dictionary of English",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#002147",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "16.8.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Enable Pro",
       "description": "Unlocks the Pro membership and every feature gated behind it.",
       "default": true,
