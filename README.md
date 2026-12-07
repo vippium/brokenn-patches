@@ -27,7 +27,7 @@
 ## <img src="https://cdn.simpleicons.org/android" height="20" /> Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.7.0-dev.1](https://github.com/vippium/brokenn-patches/releases/tag/v1.7.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;62 patches total
+> **[v1.7.0-dev.2](https://github.com/vippium/brokenn-patches/releases/tag/v1.7.0-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;65 patches total
 <details open>
 <summary>📦 AdGuard Mini&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
@@ -137,7 +137,7 @@
 
 **🎯 Supported versions:**
 
-| 26.11.09.1 |
+| 26.11.23.1 |
 | :---: |
 
 | Patch | Description |
@@ -241,6 +241,41 @@
 |:----------|:----------------:|
 | [Bypass signature check](#bypass-signature-check) | Stops the app from closing itself when the APK is signed with a different certificate. |  |
 | [Unlock premium](#unlock-premium) | Unlocks AutoEq, the 32-band equalizer, custom decoders, tags & covers and now playing themes. |  |
+
+</details>
+
+<details open>
+<summary>📦 Oxford Dictionary of English&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
+<br>
+
+**Package name:** `com.mobisystems.msdict.embedded.wireless.oxford.dictionaryofenglish`
+
+**🎯 Supported versions:**
+
+| 16.8.1 |
+| :---: |
+
+| Patch | Description |
+|:----------|:----------------:|
+| [Enable Premium](#enable-premium) | Unlocks the premium dictionary content and removes the subscription paywall. |  |
+
+</details>
+
+<details open>
+<summary>📦 PaperKnife Plus&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
+<br>
+
+**Package name:** `paperknife.plus`
+
+**🎯 Supported versions:**
+
+| 1.4.7 |
+| :---: |
+
+| Patch | Description |
+|:----------|:----------------:|
+| [Bypass PairIP License check](#bypass-pairip-license-check) | Skips the PairIP license check that blocks the app after it is re-signed. |  |
+| [Enable Pro](#enable-pro) | Unlocks all Pro features and removes the paywall and upsell banners. |  |
 
 </details>
 

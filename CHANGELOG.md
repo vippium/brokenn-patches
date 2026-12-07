@@ -1,3 +1,14 @@
+## [1.7.0-dev.2](https://github.com/vippium/brokenn-patches/compare/v1.7.0-dev.1...v1.7.0-dev.2) (2026-12-07)
+
+### 🎉 What's New
+
+* **Oxford Dictionary:** Add `Enable Premium` patch
+* **PaperKnife Plus:** Add `Enable Pro` patch
+
+### 🚀 Updated App Support
+
+* **JioHotstar:** Support version 26.11.23.1
+
 ## [1.7.0-dev.1](https://github.com/vippium/brokenn-patches/compare/v1.6.0...v1.7.0-dev.1) (2026-12-06)
 
 ### 🎉 What's New
