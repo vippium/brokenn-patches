@@ -1,8 +1,8 @@
-package app.brokenn.patches.hotstartv.premium
+package app.brokenn.patches.jiohotstartv.premium
 
 import app.morphe.patcher.util.returnEarly
 import app.morphe.patcher.patch.bytecodePatch
-import app.brokenn.patches.hotstartv.shared.Constants.COMPATIBILITY_HOTSTAR_TV
+import app.brokenn.patches.jiohotstartv.shared.Constants.COMPATIBILITY_HOTSTAR_TV
 
 @Suppress("unused")
 val premiumUnlockPatch = bytecodePatch(

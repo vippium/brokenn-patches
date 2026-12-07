@@ -1,4 +1,4 @@
-package app.brokenn.patches.hotstartv.integrity
+package app.brokenn.patches.jiohotstartv.integrity
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.methodCall

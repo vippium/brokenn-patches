@@ -1,4 +1,4 @@
-package app.brokenn.patches.hotstartv.ad
+package app.brokenn.patches.jiohotstartv.ad
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.string

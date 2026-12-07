@@ -1,4 +1,4 @@
-package app.brokenn.patches.hotstartv.ad
+package app.brokenn.patches.jiohotstartv.ad
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
@@ -7,7 +7,7 @@ import app.morphe.patcher.patch.bytecodePatch
 import app.brokenn.patches.shared.firstInstructionIndex
 import app.brokenn.patches.shared.nextInstructionIndex
 import app.brokenn.patches.shared.referenceText
-import app.brokenn.patches.hotstartv.shared.Constants.COMPATIBILITY_HOTSTAR_TV
+import app.brokenn.patches.jiohotstartv.shared.Constants.COMPATIBILITY_HOTSTAR_TV
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 

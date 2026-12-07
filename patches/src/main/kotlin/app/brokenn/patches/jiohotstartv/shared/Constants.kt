@@ -1,4 +1,4 @@
-package app.brokenn.patches.hotstartv.shared
+package app.brokenn.patches.jiohotstartv.shared
 
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget

@@ -1,8 +1,8 @@
-package app.brokenn.patches.hotstartv.playback
+package app.brokenn.patches.jiohotstartv.playback
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.bytecodePatch
-import app.brokenn.patches.hotstartv.shared.Constants.COMPATIBILITY_HOTSTAR_TV
+import app.brokenn.patches.jiohotstartv.shared.Constants.COMPATIBILITY_HOTSTAR_TV
 
 @Suppress("unused")
 val enableAllCodecsPatch = bytecodePatch(

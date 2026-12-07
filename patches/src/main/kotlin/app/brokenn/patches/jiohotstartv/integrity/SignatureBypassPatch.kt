@@ -1,10 +1,10 @@
-package app.brokenn.patches.hotstartv.integrity
+package app.brokenn.patches.jiohotstartv.integrity
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
-import app.brokenn.patches.hotstartv.shared.Constants.COMPATIBILITY_HOTSTAR_TV
+import app.brokenn.patches.jiohotstartv.shared.Constants.COMPATIBILITY_HOTSTAR_TV
 
 @Suppress("unused")
 val signatureBypassPatch = bytecodePatch(
