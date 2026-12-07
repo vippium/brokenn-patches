@@ -14,7 +14,7 @@ object Constants {
         appIconColor = 0x002434,
         targets = listOf(
             AppTarget(
-                version = "26.11.09.3",
+                version = "26.11.23.1",
                 description = "Android TV build",
             )
         )
