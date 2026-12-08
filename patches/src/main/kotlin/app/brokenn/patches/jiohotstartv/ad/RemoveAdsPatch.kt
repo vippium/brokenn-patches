@@ -44,7 +44,7 @@ val removeAdsPatch = bytecodePatch(
         HotstarTvBillboardAdGateFingerprint.matchOrNull()?.method?.returnEarly(false)
 
         LiveAdsManagerProcessFingerprint.matchOrNull()?.method?.addInstructions(0, """
-            sget-object v0, Lkotlin/Unit;->a:Lkotlin/Unit;
+            const/4 v0, 0x0
             return-object v0
         """)
 
