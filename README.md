@@ -27,7 +27,7 @@
 ## <img src="https://cdn.simpleicons.org/android" height="20" /> Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.7.0-dev.2](https://github.com/vippium/brokenn-patches/releases/tag/v1.7.0-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;65 patches total
+> **[v1.7.0-dev.3](https://github.com/vippium/brokenn-patches/releases/tag/v1.7.0-dev.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;69 patches total
 <details open>
 <summary>📦 AdGuard Mini&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
@@ -80,6 +80,26 @@
 |:----------|:----------------:|
 | [Bypass signature check](#bypass-signature-check) | Bypasses the license verification that blocks the app after installing a modified build. |  |
 | [Unlock Pro](#unlock-pro) | Unlocks the Pro membership and every feature behind the paywall. |  |
+
+</details>
+
+<details open>
+<summary>📦 Bluetooth Audio Widget&nbsp;&nbsp;•&nbsp;&nbsp;4 patches</summary>
+<br>
+
+**Package name:** `com.tom.bluetoothDevicesWidget`
+
+**🎯 Supported versions:**
+
+| 9.6.4 |
+| :---: |
+
+| Patch | Description |
+|:----------|:----------------:|
+| [Clean up sidebar](#clean-up-sidebar) | Hides the app wizard, Facebook, feedback and rate this app entries in the sidebar. |  |
+| [Disable in-app review](#disable-in-app-review) | Stops the Play Store rating card from appearing in the app. |  |
+| [Enable Pro](#enable-pro) | Unlocks every premium feature behind the paywall, including ads removal. |  |
+| [Remove Firebase analytics](#remove-firebase-analytics) | Disables Firebase Analytics and Crashlytics event, screen and crash reporting. |  |
 
 </details>
 
@@ -171,7 +191,7 @@
 
 **🎯 Supported versions:**
 
-| 26.11.09.3 |
+| 26.11.23.1 |
 | :---: |
 | Android TV build |
 

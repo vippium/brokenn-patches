@@ -1,3 +1,17 @@
+## [1.7.0-dev.3](https://github.com/vippium/brokenn-patches/compare/v1.7.0-dev.2...v1.7.0-dev.3) (2026-12-09)
+
+### 🎉 What's New
+
+* **Bluetooth Audio Widget:** Add `Enable Pro` and `Remove Firebase analytics` patch
+
+### 🚀 Updated App Support
+
+* **JioHotstar TV:** Support version 26.11.23.1
+
+### 🐛 Fixes
+
+* **JioHotstar TV:** `Remove ads` no longer crashes live playback
+
 ## [1.7.0-dev.2](https://github.com/vippium/brokenn-patches/compare/v1.7.0-dev.1...v1.7.0-dev.2) (2026-12-07)
 
 ### 🎉 What's New
