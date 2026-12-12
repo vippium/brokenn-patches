@@ -1,3 +1,13 @@
+## [1.7.0-dev.5](https://github.com/vippium/brokenn-patches/compare/v1.7.0-dev.4...v1.7.0-dev.5) (2026-12-12)
+
+### 🔧 Improvements
+* **dependencies:** update morphe-gradle-plugin to 2.1.1 ([d6f0150](https://github.com/vippium/brokenn-patches/commit/d6f015039c94da0e9f1881f0e97efc1e774c2976))
+* **dependencies:** update morphe-patcher to 2.9.0 ([3777a76](https://github.com/vippium/brokenn-patches/commit/3777a762f8d1029f84decc06bc8850f18c04e7ba))
+* **dependencies:** update morphe-gradle-plugin to 2.1.1 ([4f3a460](https://github.com/vippium/brokenn-patches/commit/4f3a460d655f39c7790197987793c552027b6fee))
+
+### 🐛 Bug Fixes
+* use `software.morphe.patches` plugin id for 2.3.0 ([1add031](https://github.com/vippium/brokenn-patches/commit/1add031e5271b95475ca30379b867e178904a2d9))
+
 ## [1.7.0-dev.4](https://github.com/vippium/brokenn-patches/compare/v1.7.0-dev.3...v1.7.0-dev.4) (2026-12-12)
 
 ### 🎉 What's New
