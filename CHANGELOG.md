@@ -1,3 +1,13 @@
+## [1.7.0-dev.4](https://github.com/vippium/brokenn-patches/compare/v1.7.0-dev.3...v1.7.0-dev.4) (2026-12-12)
+
+### 🎉 What's New
+
+* **NetWall:** Add `Enable Premium` and `Bypass integrity checks` patches
+
+### 🚀 Updated App Support
+
+* **JioHotstar TV:** Reverted support version back to 26.11.09.3
+
 ## [1.7.0-dev.3](https://github.com/vippium/brokenn-patches/compare/v1.7.0-dev.2...v1.7.0-dev.3) (2026-12-09)
 
 ### 🎉 What's New

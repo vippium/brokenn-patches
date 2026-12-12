@@ -27,7 +27,7 @@
 ## <img src="https://cdn.simpleicons.org/android" height="20" /> Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.7.0-dev.3](https://github.com/vippium/brokenn-patches/releases/tag/v1.7.0-dev.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;69 patches total
+> **[v1.7.0-dev.4](https://github.com/vippium/brokenn-patches/releases/tag/v1.7.0-dev.4)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;71 patches total
 <details open>
 <summary>📦 AdGuard Mini&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
@@ -191,7 +191,7 @@
 
 **🎯 Supported versions:**
 
-| 26.11.23.1 |
+| 26.11.09.3 |
 | :---: |
 | Android TV build |
 
@@ -203,6 +203,19 @@
 | [Force HDR10](#force-hdr10) | Enables HDR10 and HDR10+ playback on compatible devices. |  |
 | [Premium unlock](#premium-unlock) | Unlocks premium UI features, removes subscription nudges, and enables downloads. |  |
 | [Remove ads](#remove-ads) | Removes pre-roll, mid-roll, live-match and home-feed ads. |  |
+
+</details>
+
+<details open>
+<summary>📦 NetWall&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
+<br>
+
+**Package name:** `com.ysy.app.firewall`
+
+| Patch | Description |
+|:----------|:----------------:|
+| [Bypass integrity checks](#bypass-integrity-checks) | Bypasses the app's integrity checks so it runs on a re-signed build. |  |
+| [Enable Premium](#enable-premium) | Unlocks all features locked behind the subscription paywall. |  |
 
 </details>
 
