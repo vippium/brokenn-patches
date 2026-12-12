@@ -3,7 +3,6 @@ package app.brokenn.patches.bluetoothwidget.shared
 import org.w3c.dom.Document
 import org.w3c.dom.Element
 
-/** Hides drawer entries by id name; this only flips visibility so the app still finds every id. */
 internal fun Document.hideDrawerItems(vararg ids: String) {
     val items = getElementsByTagName("item")
     for (index in 0 until items.length) {

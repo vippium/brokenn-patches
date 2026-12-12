@@ -7,7 +7,6 @@ import app.brokenn.patches.bluetoothwidget.shared.hideDrawerItems
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
 
-/** Product id of the ad-free unlock, and the purchase Play would have handed back for it. */
 private const val PRO_PRODUCT_ID = "premium_noads"
 
 private const val QUOTE = "\\u0022"
@@ -26,7 +25,6 @@ private val PRO_PURCHASE_JSON =
         "$QUOTE" + "autoRenewing$QUOTE:false" +
         "}"
 
-/** The Pro entry in the sidebar only exists to sell the unlock; hide it once Pro is on. */
 private val hideProEntryPatch = resourcePatch {
     execute {
         document(DRAWER_MENU).use { menu -> menu.hideDrawerItems("nav_premium") }
@@ -43,7 +41,7 @@ val enableProPatch = bytecodePatch(
     dependsOn(hideProEntryPatch)
 
     execute {
-        // Every owned-purchase query is answered with the Pro product before Play is even asked.
+
         QueryPurchasesFingerprint.method.addInstructions(
             0,
             """

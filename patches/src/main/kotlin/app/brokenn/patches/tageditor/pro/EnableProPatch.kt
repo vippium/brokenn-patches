@@ -12,15 +12,12 @@ private const val LICENSE_KEY_PREFIX = "map_api_key_"
 private const val PURCHASED_ROW = "AHsAfQ=="
 private const val STRING = "Ljava/lang/String;"
 
-// Settings reader: SELECT ... FROM setting WHERE key_0 LIKE ? — matched by its SQL literals,
-// so obfuscated class and method names never matter.
 private val settingsReaderFingerprint = Fingerprint(
     parameters = listOf(STRING, STRING),
     returnType = STRING,
     strings = listOf("key_0 LIKE ?"),
 )
 
-// Purchase-map entitlement lookup: (String, Map<String, purchase>) -> boolean.
 private val purchaseMapEntitlementFingerprint = Fingerprint(
     parameters = listOf(STRING, "Ljava/util/Map;"),
     returnType = "Z",
@@ -50,10 +47,9 @@ val automaTagProPatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_TAGEDITOR)
 
     execute {
-        // Every entitlement lookup resolves to a purchased license row.
+
         settingsReaderFingerprint.returnPurchasedLicenseRow()
 
-        // Pro screen and post-purchase checks read the Play purchase map instead.
         purchaseMapEntitlementFingerprint.method.addInstructions(0, "const/4 p0, 0x1\nreturn p0")
     }
 }

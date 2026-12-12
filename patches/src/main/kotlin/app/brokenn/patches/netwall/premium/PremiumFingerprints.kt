@@ -3,10 +3,6 @@ package app.brokenn.patches.netwall.premium
 import app.morphe.patcher.Fingerprint
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 
-/**
- * Shape-only fingerprint for the Settings row's tap handler (Compose). Used on a best-effort basis:
- * if a future release reshapes it, only the upsell-sheet suppression is lost.
- */
 internal object PremiumRowClickFingerprint : Fingerprint(
     custom = { method, _ ->
         val references = method.implementation?.instructions

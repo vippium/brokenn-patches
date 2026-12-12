@@ -8,11 +8,6 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 private const val ENTITLEMENTS_CALLBACK =
     "Lcom/qonversion/android/sdk/listeners/QonversionEntitlementsCallback;"
 
-/**
- * The Qonversion plugin's entitlement callback: the only implementation that converts the SDK
- * result into the map Flutter receives (static converter returning LinkedHashMap) and forwards it
- * to the Flutter listener (interface call to onSuccess(Map)).
- */
 internal object EntitlementsCallbackFingerprint : Fingerprint(
     name = "onSuccess",
     parameters = listOf("Ljava/util/Map;"),

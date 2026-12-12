@@ -12,7 +12,7 @@ val disableInAppReviewPatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_BLUETOOTH_WIDGET)
 
     execute {
-        // A completed task keeps the app's await happy while no review card is launched.
+
         LaunchReviewFlowFingerprint.method.addInstructions(
             0,
             """

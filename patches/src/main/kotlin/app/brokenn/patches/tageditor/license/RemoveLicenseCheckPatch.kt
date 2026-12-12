@@ -14,8 +14,6 @@ import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 private const val UNLICENSED_FIELD = "app_unlicensed"
 private const val DIALOG_SCAN_WINDOW = 20
 
-// The startup check lives in the launcher activity and references the unlicensed dialog
-// text; matched by that instruction, so no obfuscated method name is involved.
 private val licenseCheckFingerprint = Fingerprint(
     definingClass = "Lactivities/MainActivity;",
     filters = listOf(

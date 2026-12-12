@@ -5,7 +5,6 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.returnEarly
 
-// PairIP license check shipped in the APK: it terminates the app when the signature changes.
 private val licenseCheckFingerprint = Fingerprint(
     definingClass = "Lcom/pairip/licensecheck/LicenseClient;",
     name = "checkLicense",

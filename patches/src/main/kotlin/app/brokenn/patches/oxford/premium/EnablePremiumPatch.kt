@@ -22,7 +22,7 @@ val enablePremiumPatch = bytecodePatch(
     extendWith("extensions/oxford.mpe")
 
     execute {
-        // 1. The boot preferences JSON tells Flutter whether the app is purchased; force it to true.
+
         val boot = BootPreferencesFingerprint.method
         val instructions = boot.implementation!!.instructions.toList()
 
@@ -47,8 +47,6 @@ val enablePremiumPatch = bytecodePatch(
 
         boot.addInstructions(resultIndex + 1, "const/4 v$purchasedRegister, 0x1")
 
-        // 2. Qonversion entitlements. Third-party plugin internals, so best effort: a SDK bump
-        // must not fail the patch, and the purchase flag above is the hook that actually works.
         runCatching {
             val callback = EntitlementsCallbackFingerprint.method
             val callbackInstructions = callback.implementation!!.instructions.toList()

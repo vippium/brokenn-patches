@@ -18,9 +18,6 @@ import com.android.tools.smali.dexlib2.immutable.reference.ImmutableFieldReferen
 private const val BILLING_LISTENER = "Lcom/android/billingclient/api/PurchasesUpdatedListener;"
 private const val BOOLEAN_FALSE = "Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;"
 
-// The app keeps its Pro state in one StateFlow owned by the Play Billing manager: it starts as
-// Boolean.FALSE in <clinit> and the billing callbacks push the current value into it. Both are
-// matched through the stable BillingClient listener interface, not obfuscated names.
 private fun billingManagerMethod(name: String, vararg parameters: String) = Fingerprint(
     name = name,
     parameters = parameters.toList(),
@@ -32,15 +29,12 @@ private val billingStateInitFingerprint = billingManagerMethod("<clinit>")
 private val billingErrorFingerprint =
     billingManagerMethod("b", "Lcom/android/billingclient/api/BillingResult;")
 
-// The prefs-backed gate every Pro tool asks before it opens.
 private val isProSubscriberFingerprint = Fingerprint(
     parameters = listOf("Landroid/content/Context;"),
     returnType = "Z",
     filters = listOf(string("is_pro_subscriber")),
 )
 
-// The update and billing callbacks close the activity with finishAffinity() when they fail, which
-// is always the case for a sideloaded build. The finishAffinity call is what identifies them.
 private val closesApp: (Method, ClassDef) -> Boolean = { method, _ ->
     method.implementation?.instructions?.any { instruction ->
         instruction.opcode == Opcode.INVOKE_VIRTUAL &&
@@ -77,7 +71,7 @@ val enableProPatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_PAPERKNIFE)
 
     execute {
-        // 1. The Pro state flow must start in the purchased state instead of Boolean.FALSE.
+
         val init = billingStateInitFingerprint.method
         val instructions = init.implementation!!.instructions.toList()
         val falseIndex = instructions.indexOfFirst { instruction ->
@@ -96,13 +90,10 @@ val enableProPatch = bytecodePatch(
             ),
         )
 
-        // 2. A billing failure must not reset the state back to "not purchased".
         billingErrorFingerprint.method.returnEarly()
 
-        // 3. Tools that ask the stored purchase preference keep working.
         isProSubscriberFingerprint.method.returnEarly(true)
 
-        // 4. Stop the update checks that close the app right after launch.
         val updateFlow = updateFlowFingerprint.method
         check(updateFlow.implementation != null) { "Enable Pro: update handler has no body" }
         updateFlow.returnEarly()
