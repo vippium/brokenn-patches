@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-15T04:57:06",
-  "description": "## [1.7.0-dev.6](https://github.com/vippium/brokenn-patches/compare/v1.7.0-dev.5...v1.7.0-dev.6) (2026-12-15)\n\n### 🎉 What's New\n\n* **Squid:** Add `Unlock Premium` patch ([1ab104a](https://github.com/vippium/brokenn-patches/commit/1ab104a59978918c00af0e260a72cdc38b76a51e))",
-  "download_url": "https://github.com/vippium/brokenn-patches/releases/download/v1.7.0-dev.6/patches-1.7.0-dev.6.mpp",
+  "created_at": "2026-12-15T05:11:01",
+  "description": "## [1.7.0](https://github.com/vippium/brokenn-patches/compare/v1.6.0...v1.7.0) (2026-12-15)\n\n### 🎉 What's New\n\n* **ZEE5:** Add 10 patches — `Remove Ads`, `Disable Analytics`, `Allow Screenshots`, `Bypass Root Detection`, `Disable Forced Update`, `Enable HEVC & 4K`, `Enable Background Play`, `Extend Free Preview`, `Force HDR10` and `Remove Player Logo`\n* **Automatic Tag Editor:** Add `Unlock Pro` patch\n* **Oxford Dictionary:** Add `Enable Premium` patch\n* **PaperKnife Plus:** Add `Enable Pro` patch\n* **Bluetooth Audio Widget:** Add `Enable Pro`, `Remove Firebase analytics` and `Disable in-app review` patches\n* **NetWall:** Add `Enable Premium` patch\n* **Squid:** Add `Unlock Premium` patch\n\n### 🚀 Updated App Support\n\n* **JioHotstar:** Support version 26.11.23.1\n\n### 🐛 Fixes\n\n* **JioHotstar TV:** `Remove ads` no longer crashes live playback\n\n### 🔧 Improvements\n\n* Update morphe-gradle-plugin to 2.3.0 and morphe-patcher to 2.9.0\n* CI: ignore npm advisories that cannot be patched, and read the changelog pin without dumping package.json",
+  "download_url": "https://github.com/vippium/brokenn-patches/releases/download/v1.7.0/patches-1.7.0.mpp",
   "signature_download_url": "",
-  "version": "1.7.0-dev.6"
+  "version": "1.7.0"
 }
