@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.7.0-dev.5",
+  "version": "1.7.0-dev.6",
   "patches": [
     {
       "name": "AMOLED theme",
@@ -1728,6 +1728,33 @@
           "targets": [
             {
               "version": "5.6.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock Premium",
+      "description": "Unlocks all features locked behind the subscription paywall.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.steadfastinnovation.android.projectpapyrus",
+          "name": "Squid",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": "#3D7BF7",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,

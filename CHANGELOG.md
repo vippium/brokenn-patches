@@ -1,3 +1,9 @@
+## [1.7.0-dev.6](https://github.com/vippium/brokenn-patches/compare/v1.7.0-dev.5...v1.7.0-dev.6) (2026-12-15)
+
+### 🎉 What's New
+
+* **Squid:** Add `Unlock Premium` patch ([1ab104a](https://github.com/vippium/brokenn-patches/commit/1ab104a59978918c00af0e260a72cdc38b76a51e))
+
 ## [1.7.0-dev.5](https://github.com/vippium/brokenn-patches/compare/v1.7.0-dev.4...v1.7.0-dev.5) (2026-12-12)
 
 ### 🔧 Improvements
