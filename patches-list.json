@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.7.0",
+  "version": "1.8.0-dev.1",
   "patches": [
     {
       "name": "AMOLED theme",
@@ -1145,6 +1145,33 @@
       "options": []
     },
     {
+      "name": "Hide VIP upsells",
+      "description": "Hides the VIP pills on the home header and in the video player.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.captha.didymoi",
+          "name": "HiTV",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": "#E50914",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2.1.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide kids profile",
       "description": "Removes the kids profile from the profile picker.",
       "default": true,
@@ -1485,6 +1512,33 @@
           "targets": [
             {
               "version": "39.64.5",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove ads",
+      "description": "Removes the splash, interstitial, banner and rewarded video ads.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.captha.didymoi",
+          "name": "HiTV",
+          "description": null,
+          "apkFileType": null,
+          "appIconColor": "#E50914",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "2.1.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
