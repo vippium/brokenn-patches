@@ -27,7 +27,7 @@
 ## <img src="https://cdn.simpleicons.org/android" height="20" /> Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.7.0](https://github.com/vippium/brokenn-patches/releases/tag/v1.7.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;72 patches total
+> **[v1.8.0-dev.1](https://github.com/vippium/brokenn-patches/releases/tag/v1.8.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;74 patches total
 <details open>
 <summary>📦 AdGuard Mini&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
@@ -146,6 +146,24 @@
 | Patch | Description |
 |:----------|:----------------:|
 | [Enable One UI Conversation Design](#enable-one-ui-conversation-design) | Unlocks Samsung's exclusive One UI conversation design and one-handed layout on any Android phone. |  |
+
+</details>
+
+<details open>
+<summary>📦 HiTV&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
+<br>
+
+**Package name:** `com.captha.didymoi`
+
+**🎯 Supported versions:**
+
+| 2.1.1 |
+| :---: |
+
+| Patch | Description |
+|:----------|:----------------:|
+| [Hide VIP upsells](#hide-vip-upsells) | Hides the VIP pills on the home header and in the video player. |  |
+| [Remove ads](#remove-ads) | Removes the splash, interstitial, banner and rewarded video ads. |  |
 
 </details>
 
