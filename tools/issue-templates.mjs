@@ -47,8 +47,11 @@ if (apps.length === 0) throw new Error("no apps found in the patch sources");
 const check = process.argv.includes("--check");
 let stale = 0;
 
+// Templates are compared and written with LF so a Windows checkout (CRLF) is not "stale".
+const read = (file) => readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+
 for (const file of templates) {
-  const current = readFileSync(file, "utf8");
+  const current = read(file);
   const next = render(current, apps);
   if (current === next) continue;
 
