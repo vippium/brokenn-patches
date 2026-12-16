@@ -13,7 +13,6 @@ python3 generate_patches_readme.py <owner/repo> <branch> [patches-list.json] [RE
 import json
 import re
 import sys
-import os
 from pathlib import Path
 
 
@@ -93,6 +92,11 @@ def anchor(name):
     return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", name.lower())).strip("-")
 
 
+def table_cell(text):
+    """Keep metadata on one Markdown table row."""
+    return (text or "").replace("|", r"\|").replace("\r\n", "<br>").replace("\n", "<br>")
+
+
 def patches_table(patches):
     """Render a sorted markdown table of patches with name, description, and options."""
     rows = [
@@ -105,11 +109,11 @@ def patches_table(patches):
         if options:
             # Show only option titles as a bullet list
             parts = [opt.get("title") or opt.get("key") or "" for opt in options]
-            opts_cell = "<br>".join(f"• {t}" for t in parts)
+            opts_cell = "<br>".join(f"• {table_cell(t)}" for t in parts)
         else:
             opts_cell = ""
-        desc = (p.get("description") or "").replace("\n", "<br>")
-        rows.append(f"| [{p['name']}](#{a}) | {desc} | {opts_cell} |")
+        desc = table_cell(p.get("description"))
+        rows.append(f"| [{table_cell(p['name'])}](#{a}) | {desc} | {opts_cell} |")
     return "\n".join(rows)
 
 
@@ -121,13 +125,11 @@ def versions_table(targets):
     if not targets:
         return ""
 
-    cells = []
-    for t in targets:
-        ver   = t["version"]
-        if ver is None:
-            continue
-        label = f"🧪&nbsp;{ver}" if t.get("isExperimental") else ver
-        cells.append(label)
+    versioned_targets = [t for t in targets if t["version"] is not None]
+    cells = [
+        ("🧪&nbsp;" if t.get("isExperimental") else "") + table_cell(t["version"])
+        for t in versioned_targets
+    ]
 
     if not cells:
         return ""
@@ -137,7 +139,7 @@ def versions_table(targets):
     rows = [header, sep]
 
     # Optional description row — only rendered if at least one target has one
-    descs = [(t.get("description") or "").replace("\n", "<br>") for t in targets]
+    descs = [table_cell(t.get("description")) for t in versioned_targets]
     if any(descs):
         rows.append("| " + " | ".join(descs) + " |")
 
@@ -206,9 +208,12 @@ readme = readme_path.read_text(encoding="utf-8")
 START_PATTERN = r"<!-- PATCHES_START(?:\s+EXPANDED)?\s*-->"
 END_MARKER    = "<!-- PATCHES_END -->"
 
-marker_match = re.search(START_PATTERN, readme)
+section_pattern = re.compile(
+    rf"(?P<start>{START_PATTERN}).*?{re.escape(END_MARKER)}", re.DOTALL
+)
+section = section_pattern.search(readme)
 
-if not marker_match or END_MARKER not in readme:
+if not section:
     # Fallback: print to stdout so CI can catch the issue
     print(build_content(expanded=False))
     sys.stderr.write(
@@ -217,7 +222,7 @@ if not marker_match or END_MARKER not in readme:
     )
     sys.exit(1)
 
-actual_start = marker_match.group(0)
+actual_start = section.group("start")
 
 # Auto-expand threshold
 AUTO_EXPAND_THRESHOLD = 20
@@ -237,11 +242,8 @@ generated  = build_content(expanded=expanded)
 readme = readme.replace("https://morphe.software/add-source?github=xyz-user/xyz-patches", f"https://morphe.software/add-source?github={repo_full}")
 readme = readme.replace("https://github.com/xyz-user/xyz-patches", f"https://github.com/{repo_full}")
 
-new_readme = re.sub(
-    rf"{START_PATTERN}.*?{re.escape(END_MARKER)}",
-    f"{actual_start}\n{generated}\n{END_MARKER}",
-    readme,
-    flags=re.DOTALL,
+new_readme = section_pattern.sub(
+    lambda _: f"{actual_start}\n{generated}\n{END_MARKER}", readme, count=1
 )
 readme_path.write_text(new_readme, encoding="utf-8")
 print(f"✅ Injected patches section into {readme_path} (v{ver}, branch={branch}, {total} patches, expanded={expanded})")

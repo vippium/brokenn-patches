@@ -18,7 +18,6 @@ import os
 import re
 import subprocess
 import sys
-import tempfile
 from datetime import date
 
 REPO_SLUG = os.environ.get("GITHUB_REPOSITORY") or "vippium/brokenn-patches"
@@ -530,7 +529,16 @@ def load_custom_notes():
     return content or None
 
 
-NOTES_CACHE = os.path.join(tempfile.gettempdir(), "brokenn-release-notes.cache")
+def notes_cache_path():
+    # The release job uses a private path for each invocation. Standalone calls
+    # share a cache within the checkout so post-commit regeneration still works.
+    if path := os.environ.get("BROKENN_RELEASE_NOTES_CACHE"):
+        return path
+    try:
+        return git("-C", REPO_ROOT, "rev-parse", "--path-format=absolute",
+                   "--git-path", "brokenn-release-notes.cache").strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
 
 
 def read_cached_notes(version):
@@ -542,15 +550,18 @@ def read_cached_notes(version):
     second generateNotes call return the same custom body instead of falling
     back to the generated sections.
     """
+    cache_path = notes_cache_path()
+    if not cache_path:
+        return None
     try:
-        with open(NOTES_CACHE, encoding="utf-8") as fh:
+        with open(cache_path, encoding="utf-8") as fh:
             data = fh.read()
     except OSError:
         return None
     cached_version, _, body = data.partition("\n")
     if cached_version != version or not body.strip():
         try:
-            os.unlink(NOTES_CACHE)
+            os.unlink(cache_path)
         except OSError:
             pass
         return None
@@ -558,8 +569,11 @@ def read_cached_notes(version):
 
 
 def write_cached_notes(version, body):
+    cache_path = notes_cache_path()
+    if not cache_path:
+        return
     try:
-        with open(NOTES_CACHE, "w", encoding="utf-8") as fh:
+        with open(cache_path, "w", encoding="utf-8") as fh:
             fh.write(version + "\n" + body)
     except OSError:
         pass
