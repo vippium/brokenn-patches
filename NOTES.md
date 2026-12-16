@@ -5,3 +5,7 @@
 ### 🚀 Updated App Support
 
 * **HiTV:** Support version 2.1.1
+
+### 🔧 Improvements
+
+* Refactored issue templates with improvements.
