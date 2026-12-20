@@ -13,10 +13,11 @@ import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val NAV_HOOK_CLASS = "Lapp/brokenn/extension/jiohotstar/navbar/NavHook;"
-private const val LIST_FIELD_READ = "Lkf/r;->a:Ljava/util/List;"
-private const val LIST_WRAP_CALL = "Lkf/q;->c("
+private const val LIST_TYPE = "Ljava/util/List;"
 
 private fun staticHookCall(register: Int, method: String): String =
     if (register <= 15) {
@@ -38,15 +39,17 @@ val navTabsPatch = bytecodePatch(
         enableStatus("navbar")
 
         var hooked = false
+        var wrapperClass: String? = null
 
         val renderMethod = runCatching { NavRenderFingerprint.method }.getOrNull()
         if (renderMethod != null) {
             val listReadIndex = renderMethod.firstInstructionIndex { ins ->
                 ins.opcode.name == "iget-object" &&
-                    (ins as? ReferenceInstruction)?.reference?.toString()
-                        ?.contains(LIST_FIELD_READ) == true
+                    ((ins as? ReferenceInstruction)?.reference as? FieldReference)?.type == LIST_TYPE
             }
             if (listReadIndex >= 0) {
+                wrapperClass = (renderMethod.getInstruction<ReferenceInstruction>(listReadIndex)
+                    .reference as FieldReference).definingClass
                 val listReg = renderMethod
                     .getInstruction<TwoRegisterInstruction>(listReadIndex).registerA
                 renderMethod.addInstruction(
@@ -58,11 +61,16 @@ val navTabsPatch = bytecodePatch(
         }
 
         val assemblerMethod = runCatching { NavItemsAssemblerFingerprint.method }.getOrNull()
-        if (assemblerMethod != null) {
+        if (assemblerMethod != null && wrapperClass != null) {
             val wrapIndices = assemblerMethod.instructionIndices { ins ->
-                (ins.opcode.name == "invoke-static" || ins.opcode.name == "invoke-static/range") &&
-                    (ins as? ReferenceInstruction)?.reference?.toString()
-                        ?.contains(LIST_WRAP_CALL) == true
+                if (ins.opcode.name != "invoke-static" && ins.opcode.name != "invoke-static/range") {
+                    return@instructionIndices false
+                }
+                val reference = (ins as? ReferenceInstruction)?.reference as? MethodReference
+                    ?: return@instructionIndices false
+                reference.parameterTypes.size == 1 &&
+                    reference.parameterTypes.first().toString() == LIST_TYPE &&
+                    reference.returnType == wrapperClass
             }
 
             for (index in wrapIndices.sortedDescending()) {
