@@ -108,9 +108,13 @@ val removeVoiceAssistantPatch = bytecodePatch(
             val impl = parser.instrs()
             val anchorIdx = CvdSubNavParserFingerprint.instructionMatches[1].index
             val pillReg = parser.getInstruction<OneRegisterInstruction>(anchorIdx - 1).registerA
+            // Match the pill converter by its signature; the class holding it is obfuscated per release.
             val b3Idx = (anchorIdx until impl.size).first { i ->
                 impl[i].opcode == Opcode.INVOKE_STATIC &&
-                    impl[i].referenceText()?.contains("LBd/b3;->a(") == true
+                    impl[i].referenceText()?.contains(
+                        "(Lcom/hotstar/ui/model/widget/IllustrationPillWidget;)" +
+                            "Lcom/hotstar/bff/models/widget/BffIllustrationPillWidget;"
+                    ) == true
             }
 
             val skipIdx = impl.indices.firstOrNull { i ->
