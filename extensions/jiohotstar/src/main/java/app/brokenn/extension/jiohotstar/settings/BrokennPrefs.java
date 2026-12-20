@@ -19,35 +19,114 @@ public final class BrokennPrefs {
         }
     }
 
-    public static boolean isTabHidden(String title) {
-        if (title == null) return false;
-        String key;
-        switch (title) {
-            case "For You":  key = "hide_tab_for_you";  break;
-            case "Jeeto":    key = "hide_tab_jeeto";    break;
-            case "Memes":    key = "hide_tab_memes";    break;
-            case "Live Chat": key = "hide_tab_live_chat"; break;
-            default: return false;
+    private static final java.util.Set<String> REPORTED_TITLES = new java.util.HashSet<>();
+    private static final java.util.Set<String> REPORTED_TABS = new java.util.HashSet<>();
+
+    /** Titles are server-sent BFF strings, so compare them stripped of case, spacing and punctuation. */
+    private static String norm(String title) {
+        if (title == null) return "";
+        String lower = title.toLowerCase(java.util.Locale.ROOT).trim();
+        StringBuilder out = new StringBuilder(lower.length());
+        for (int i = 0; i < lower.length(); i++) {
+            char c = lower.charAt(i);
+            if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
+                out.append(c);
+            } else if (Character.isWhitespace(c) || c == '-' || c == '_' || c == '/' || c == '&') {
+                out.append(' ');
+            }
         }
-        SharedPreferences p = prefs();
-        return p != null && p.getBoolean(key, false);
+        return out.toString().trim().replaceAll(" +", " ");
     }
 
-    public static boolean isPlayerButtonHidden(String title) {
-        if (title == null) return false;
-        String key;
-        switch (title) {
-            case "Watch Next":   key = "hide_player_watch_next";    break;
-            case "Episodes":     key = "hide_player_episodes";      break;
-            case "Shop":         key = "hide_player_shop";          break;
-            case "Order Food":   key = "hide_player_shop";          break;
-            case "Speed":        key = "hide_player_speed";         break;
-            case "Rate":         key = "hide_player_rate";          break;
-            case "Next Episode": key = "hide_player_next_episode";  break;
-            default: return false;
+    /** Tab title -> preference key, or null when the tab is not a known one. */
+    private static String tabKey(String normTitle) {
+        switch (normTitle) {
+            case "for you":     return "hide_tab_for_you";
+            case "jeeto":       return "hide_tab_jeeto";
+            case "memes":       return "hide_tab_memes";
+            case "live chat":   return "hide_tab_live_chat";
+            case "scorecard":
+            case "score card":
+            case "score":       return "hide_tab_scorecard";
+            case "commentary":  return "hide_tab_commentary";
+            case "stats":
+            case "statistics":  return "hide_tab_stats";
+            case "players":
+            case "player":
+            case "playing xi":
+            case "squad":
+            case "squads":
+            case "teams":       return "hide_tab_players";
+            case "key moments":
+            case "key moment":
+            case "keymoments":
+            case "keymoment":   return "hide_tab_key_moments";
+            case "cams":
+            case "cam":
+            case "cameras":
+            case "multi cams":
+            case "multicams":   return "hide_tab_cams";
+            default:            return null;
         }
-        SharedPreferences p = prefs();
-        return p != null && p.getBoolean(key, false);
+    }
+
+    /** Player menu button title -> preference key, or null when the button is not a known one. */
+    private static String playerKey(String normTitle) {
+        switch (normTitle) {
+            case "watch next":
+            case "watch more":   return "hide_player_watch_next";
+            case "episodes":
+            case "episode":      return "hide_player_episodes";
+            case "shop":
+            case "order food":   return "hide_player_shop";
+            case "speed":
+            case "playback speed": return "hide_player_speed";
+            case "rate":
+            case "rate this":    return "hide_player_rate";
+            case "next episode": return "hide_player_next_episode";
+            case "key moments":
+            case "key moment":
+            case "keymoments":
+            case "keymoment":    return "hide_player_key_moments";
+            case "cams":
+            case "cam":
+            case "cameras":
+            case "multi cams":
+            case "multicams":
+            case "multi camera": return "hide_player_cams";
+            case "score":
+            case "scorecard":
+            case "score card":
+            case "scores":       return "hide_player_score";
+            case "360":
+            case "360 view":
+            case "360 mode":
+            case "360 video":    return "hide_player_360";
+            default:             return null;
+        }
+    }
+
+    public static boolean isTabHidden(String title) {
+        String key = tabKey(norm(title));
+        if (key == null) {
+            if (title != null && title.length() > 0 && REPORTED_TABS.add(title)) {
+                android.util.Log.i("Brokenn", "tab title not mapped: " + title);
+            }
+            return false;
+        }
+        return isSet(key);
+    }
+
+    /** Live streams title the same slot "Watch more", so compare without case. */
+    public static boolean isPlayerButtonHidden(String title) {
+        String key = playerKey(norm(title));
+        if (key == null) {
+            if (title != null && title.length() > 0 && REPORTED_TITLES.add(title)) {
+                android.util.Log.i("Brokenn", "player button title not mapped: " + title);
+            }
+            return false;
+        }
+        return isSet(key);
     }
 
     public static void addTopBarItem(Object listObj, Object item) {
@@ -59,12 +138,13 @@ public final class BrokennPrefs {
         }
     }
 
+    // Top bar elements arrive as data-class toString() labels from the sealed hierarchy bt.1/a.
     private static String topBarKey(String label) {
         if (label.startsWith("Setting(")) return "hide_player_top_settings";
         if (label.equals("Lock")) return "hide_player_top_lock";
         if (label.equals("Landscape")) return "hide_player_top_fullscreen";
         if (label.equals("Portrait")) return "hide_player_top_fullscreen";
-        if (label.startsWith("MaxViewGoLandscape(")) return "hide_player_top_fullscreen";
+        if (label.startsWith("Vr360(")) return "hide_player_360";
         if (label.startsWith("Cast(data=")) return "hide_player_top_cast";
         return null;
     }
