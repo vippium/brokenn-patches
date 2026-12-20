@@ -150,11 +150,22 @@ val hideWatchPageElementsPatch = bytecodePatch(
             }
             require(head2 >= 0) { "SubNavParser: loop head not found" }
 
+            // The pill-list field is ArrayList on some builds and List on others, so resolve it.
+            val pillDef = mutableClassDefBy(BFF_PILL_WIDGET)
+            val listField = pillDef.fields.firstOrNull { it.type == "Ljava/util/ArrayList;" }
+                ?: pillDef.fields.firstOrNull { it.type == "Ljava/util/List;" }
+                ?: throw IllegalStateException("SubNavParser: pill list field not found")
+            val listEmptyCall = if (listField.type == "Ljava/util/ArrayList;") {
+                "invoke-virtual {v$wrapperReg}, Ljava/util/ArrayList;->isEmpty()Z"
+            } else {
+                "invoke-interface {v$wrapperReg}, Ljava/util/List;->isEmpty()Z"
+            }
+
             parser.addInstructionsWithLabels(
                 convIdx + 2,
                 """
-                iget-object v$wrapperReg, v$pillReg, ${BFF_PILL_WIDGET}->d:Ljava/util/ArrayList;
-                invoke-virtual {v$wrapperReg}, Ljava/util/ArrayList;->isEmpty()Z
+                iget-object v$wrapperReg, v$pillReg, $BFF_PILL_WIDGET->${listField.name}:${listField.type}
+                $listEmptyCall
                 move-result v$wrapperReg
                 if-nez v$wrapperReg, :sw_keep
                 const/4 v$wrapperReg, 0x0
