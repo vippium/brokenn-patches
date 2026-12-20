@@ -31,6 +31,9 @@ public class BrokennSettingsActivity extends Activity {
     private static final int SUBTLE = 0xFF8E8E9A;
     private static final int ACCENT = 0xFFFF5A79;
 
+    /** Used when JioHotstar's own list has not been recorded yet. */
+    private static final String DEFAULT_SPEEDS = "0.25,0.5,0.75,1,1.25,1.5,2";
+
     private static final int PAGE_MAIN = 0;
     private static final int PAGE_PLAYER = 1;
     private static final int PAGE_WATCH = 2;
@@ -140,6 +143,7 @@ public class BrokennSettingsActivity extends Activity {
 
     /** Each feature group lives on its own page, so long lists stay short to scan. */
     private void showPage(final int target) {
+        final int previous = page;
         boolean animate = page != target && contentRoot.getChildCount() > 0;
         page = target;
         titleView.setText(pageTitle(target));
@@ -151,7 +155,7 @@ public class BrokennSettingsActivity extends Activity {
         }
 
         // Slide out towards the side the page is leaving, then slide the new one in.
-        final int direction = target == PAGE_MAIN ? -1 : 1;
+        final int direction = (target == PAGE_MAIN || target < previous) ? -1 : 1;
         contentRoot.animate().cancel();
         contentRoot.animate().alpha(0f).translationX(-direction * dp(16)).setDuration(110)
             .withEndAction(new Runnable() {
@@ -244,6 +248,184 @@ public class BrokennSettingsActivity extends Activity {
         addToggle(card, "Lock", "Removes the lock button from the top bar.", "hide_player_top_lock", false, true);
         addToggle(card, "Cast", "Removes the cast button from the top bar.", "hide_player_top_cast", false, true);
         removeTrailingDivider(card);
+
+        if (BrokennStatus.customSpeed) {
+            addStaticHeading(contentRoot, "SPEED MENU");
+            LinearLayout speedCard = newCard(contentRoot);
+            addSpeedRow(speedCard);
+            removeTrailingDivider(speedCard);
+        }
+    }
+
+    private void addSpeedRow(LinearLayout card) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(20), dp(12), dp(20), dp(12));
+
+        LinearLayout labels = new LinearLayout(this);
+        labels.setOrientation(LinearLayout.VERTICAL);
+        labels.addView(text("Playback speed", 15, FG, false));
+        TextView descText = text(speedSummary(), 12, SUBTLE, false);
+        descText.setPadding(0, dp(1), dp(12), 0);
+        labels.addView(descText);
+        row.addView(labels, new LinearLayout.LayoutParams(
+            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showSpeedDialog();
+            }
+        });
+        addRipple(row, false);
+        card.addView(row);
+    }
+
+    private String speedSummary() {
+        java.util.ArrayList<Float> speeds = BrokennPrefs.customSpeeds();
+        if (speeds.isEmpty()) {
+            String stock = BrokennPrefs.stockSpeedsRaw();
+            return stock.length() == 0 ? "JioHotstar defaults" : "JioHotstar defaults: " + stock;
+        }
+        return speeds.size() + (speeds.size() == 1 ? " speed" : " speeds");
+    }
+
+    private String speedsForEditor() {
+        java.util.ArrayList<Float> speeds = BrokennPrefs.customSpeeds();
+        if (speeds.isEmpty()) {
+            speeds = BrokennPrefs.parseSpeeds(BrokennPrefs.stockSpeedsRaw());
+        }
+        if (speeds.isEmpty()) {
+            speeds = BrokennPrefs.parseSpeeds(DEFAULT_SPEEDS);
+        }
+        return speedLines(speeds);
+    }
+
+    /** The stock JioHotstar list, used by the dialog's Reset button. */
+    private String defaultSpeedsText() {
+        java.util.ArrayList<Float> speeds = BrokennPrefs.parseSpeeds(BrokennPrefs.stockSpeedsRaw());
+        if (speeds.isEmpty()) {
+            speeds = BrokennPrefs.parseSpeeds(DEFAULT_SPEEDS);
+        }
+        return speedLines(speeds);
+    }
+
+    private String speedLines(java.util.ArrayList<Float> speeds) {
+        StringBuilder text = new StringBuilder();
+        for (Float speed : speeds) {
+            if (text.length() > 0) text.append('\n');
+            text.append(BrokennPrefs.number(speed));
+        }
+        return text.toString();
+    }
+
+    /** One speed per line, ascending in the player. Clearing every line restores the stock menu. */
+    private void showSpeedDialog() {
+        final android.app.Dialog dialog = new android.app.Dialog(this);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable panel = new GradientDrawable();
+        panel.setColor(SURFACE);
+        panel.setCornerRadius(dp(20));
+        panel.setStroke(dp(1), SURFACE_STROKE);
+        box.setBackground(panel);
+        int pad = dp(20);
+        box.setPadding(pad, pad, pad, dp(16));
+
+        box.addView(text("Playback speed", 17, FG, true));
+        TextView subtitle = text(
+            "One speed per line, anything from 0.25 to 10. Empty means the JioHotstar default menu.",
+            12.5f, SUBTLE, false);
+        subtitle.setPadding(0, dp(6), 0, dp(14));
+        box.addView(subtitle);
+
+        final EditText input = new EditText(this);
+        input.setText(speedsForEditor());
+        input.setGravity(Gravity.TOP);
+        input.setMinLines(8);
+        input.setMaxLines(14);
+        input.setTextColor(FG);
+        input.setHintTextColor(SUBTLE);
+        input.setHint("0.25\n0.5\n0.75\n1\n1.5\n2");
+        input.setTextSize(14f);
+        // A text type, not TYPE_CLASS_NUMBER: numeric input is single line (no Enter) on many IMEs
+        // and some of them do not offer the decimal separator here.
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+            | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        GradientDrawable field = new GradientDrawable();
+        field.setColor(0xFF0F0F14);
+        field.setCornerRadius(dp(12));
+        field.setStroke(dp(1), SURFACE_STROKE);
+        input.setBackground(field);
+        input.setPadding(dp(12), dp(10), dp(12), dp(10));
+        box.addView(input, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        LinearLayout buttons = new LinearLayout(this);
+        buttons.setOrientation(LinearLayout.HORIZONTAL);
+        buttons.setGravity(Gravity.CENTER_VERTICAL);
+        buttons.setPadding(0, dp(16), 0, 0);
+
+        TextView reset = text("Reset", 14, SUBTLE, true);
+        reset.setPadding(dp(16), dp(10), dp(16), dp(10));
+        reset.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                input.setText(defaultSpeedsText());
+                input.setSelection(input.getText().length());
+            }
+        });
+        buttons.addView(reset);
+
+        View spacer = new View(this);
+        buttons.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
+
+        TextView cancel = text("Cancel", 14, SUBTLE, true);
+        cancel.setPadding(dp(16), dp(10), dp(16), dp(10));
+        cancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+            }
+        });
+        buttons.addView(cancel);
+
+        TextView ok = text("Save", 14, 0xFFFFFFFF, true);
+        GradientDrawable okBg = new GradientDrawable();
+        okBg.setColor(ACCENT);
+        okBg.setCornerRadius(dp(999));
+        ok.setBackground(okBg);
+        ok.setPadding(dp(20), dp(10), dp(20), dp(10));
+        LinearLayout.LayoutParams okParams = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        okParams.leftMargin = dp(10);
+        buttons.addView(ok, okParams);
+        box.addView(buttons);
+
+        ok.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                java.util.ArrayList<Float> speeds =
+                    BrokennPrefs.parseSpeedLines(input.getText().toString());
+                BrokennPrefs.setCustomSpeeds(speeds);
+                dialog.dismiss();
+                rebuild(PAGE_PLAYER);
+            }
+        });
+
+        dialog.setContentView(box);
+        android.view.Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
+            android.view.WindowManager.LayoutParams params = window.getAttributes();
+            params.width = Math.round(320 * getResources().getDisplayMetrics().density);
+            window.setAttributes(params);
+        }
+        dialog.show();
     }
 
     private void buildWatchPageTweaks() {

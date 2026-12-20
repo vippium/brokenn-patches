@@ -119,18 +119,33 @@ public final class BrokennPrefs {
 
     /** Live streams title the same slot "Watch more", so compare without case. */
     public static boolean isPlayerButtonHidden(String title) {
-        String key = playerKey(norm(title));
+        String normalised = norm(title);
+        String key = playerKey(normalised);
         if (key == null) {
-            if (title != null && title.length() > 0 && REPORTED_TITLES.add(title)) {
-                android.util.Log.i("Brokenn", "player button title not mapped: " + title);
+            String shown = (title == null || title.length() == 0) ? "(empty)" : title;
+            if (REPORTED_TITLES.add(shown)) {
+                android.util.Log.i("Brokenn", "player button title not mapped: " + shown);
             }
             return false;
         }
         return isSet(key);
     }
 
+    private static final java.util.Set<String> REPORTED_TOP = new java.util.HashSet<>();
+
     public static void addTopBarItem(Object listObj, Object item) {
-        if (item != null && isSet(topBarKey(String.valueOf(item)))) return;
+        if (item == null) return;
+        String label = String.valueOf(item);
+        String key = topBarKey(label);
+        if (isSet(key)) {
+            if (REPORTED_TOP.add("h:" + label)) {
+                android.util.Log.i("Brokenn", "top bar hidden: " + label + " -> " + key);
+            }
+            return;
+        }
+        if (key == null && REPORTED_TOP.add("u:" + label)) {
+            android.util.Log.i("Brokenn", "top bar not mapped: " + label);
+        }
         try {
             ((java.util.List) listObj).add(item);
         } catch (Throwable t) {
@@ -254,5 +269,159 @@ public final class BrokennPrefs {
     private static boolean flag(String key) {
         SharedPreferences p = prefs();
         return p != null && p.getBoolean(key, false);
+    }
+
+    // ------------------------------------------------------------------ speeds
+
+    private static final String SPEED_KEY = "custom_speeds";
+    private static final String SPEED_DEFAULTS_KEY = "custom_speeds_defaults";
+    private static final String SPEED_OPTION_CLASS =
+        "com.hotstar.bff.models.widget.BffPlayerSettingsPlaybackSpeedOption";
+    private static final float SPEED_MIN = 0.25f;
+    private static final float SPEED_MAX = 10.0f;
+
+    /** Parses a comma or newline separated list into ascending, de-duplicated speeds. */
+    public static java.util.ArrayList<Float> parseSpeeds(String raw) {
+        java.util.ArrayList<Float> values = new java.util.ArrayList<Float>();
+        if (raw == null) return values;
+        for (String part : raw.split("[,\\n\\r]")) {
+            try {
+                float value = Float.parseFloat(part.trim().replace("x", "").replace("X", ""));
+                if (value >= SPEED_MIN && value <= SPEED_MAX && !values.contains(value)) {
+                    values.add(value);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        java.util.Collections.sort(values);
+        return values;
+    }
+
+    /** Editor input: strictly one speed per line, so stray commas are not treated as separators. */
+    public static java.util.ArrayList<Float> parseSpeedLines(String raw) {
+        java.util.ArrayList<Float> values = new java.util.ArrayList<Float>();
+        if (raw == null) return values;
+        for (String line : raw.split("\n")) {
+            String text = line.trim().replace("x", "").replace("X", "").trim();
+            if (text.length() == 0) continue;
+            try {
+                float value = Float.parseFloat(text);
+                if (value >= SPEED_MIN && value <= SPEED_MAX && !values.contains(value)) {
+                    values.add(value);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        java.util.Collections.sort(values);
+        return values;
+    }
+
+    /** Configured speeds, ascending. Empty means the stock JioHotstar list is used. */
+    public static java.util.ArrayList<Float> customSpeeds() {
+        return parseSpeeds(prefString(SPEED_KEY, ""));
+    }
+
+    public static String customSpeedsRaw() {
+        return prefString(SPEED_KEY, "");
+    }
+
+    /** The stock list as last seen from the player, so reset can restore it. */
+    public static String stockSpeedsRaw() {
+        return prefString(SPEED_DEFAULTS_KEY, "");
+    }
+
+    public static void setCustomSpeeds(java.util.List<Float> speeds) {
+        StringBuilder csv = new StringBuilder();
+        for (Float speed : speeds) {
+            if (csv.length() > 0) csv.append(',');
+            csv.append(number(speed));
+        }
+        SharedPreferences p = prefs();
+        if (p != null) p.edit().putString(SPEED_KEY, csv.toString()).apply();
+    }
+
+    /**
+     * Replaces the stock speed menu with the configured one. Returns the stock list untouched
+     * unless custom speeds are set, so nothing changes for users who never open the editor.
+     */
+    public static java.util.ArrayList<Object> applySpeedList(java.util.ArrayList<Object> stock) {
+        if (stock == null) return null;
+        rememberStockSpeeds(stock);
+
+        java.util.ArrayList<Float> wanted = customSpeeds();
+        if (wanted.isEmpty()) return stock;
+
+        try {
+            Class<?> type = Class.forName(SPEED_OPTION_CLASS);
+            java.lang.reflect.Constructor<?> ctor =
+                type.getConstructor(String.class, String.class, boolean.class, float.class);
+            java.lang.reflect.Field title = type.getField("b");
+            java.lang.reflect.Field isSelected = type.getField("d");
+            java.lang.reflect.Field speed = type.getField("e");
+
+            // Borrow JioHotstar's own suffix ("1.5x" vs "1.5x") and its current selection.
+            String suffix = "x";
+            float current = 1f;
+            boolean hasCurrent = false;
+            for (Object option : stock) {
+                if (option == null || !type.isInstance(option)) continue;
+                if (!hasCurrent && isSelected.getBoolean(option)) {
+                    current = speed.getFloat(option);
+                    hasCurrent = true;
+                }
+                Object label = title.get(option);
+                if (label instanceof String) {
+                    String tail = ((String) label).replaceAll("[0-9.\\s]", "");
+                    if (tail.length() > 0) suffix = tail;
+                }
+            }
+
+            java.util.ArrayList<Object> rebuilt = new java.util.ArrayList<Object>(wanted.size());
+            for (Float value : wanted) {
+                boolean selected = hasCurrent && Math.abs(value - current) < 0.001f;
+                rebuilt.add(ctor.newInstance(number(value) + suffix, "", selected, value));
+            }
+            return rebuilt;
+        } catch (Throwable t) {
+            android.util.Log.i("Brokenn", "speed menu rebuild failed: " + t);
+            return stock;
+        }
+    }
+
+    private static void rememberStockSpeeds(java.util.ArrayList<Object> stock) {
+        try {
+            Class<?> type = Class.forName(SPEED_OPTION_CLASS);
+            java.lang.reflect.Field speed = type.getField("e");
+            java.util.ArrayList<Float> values = new java.util.ArrayList<Float>();
+            for (Object option : stock) {
+                if (option != null && type.isInstance(option)) values.add(speed.getFloat(option));
+            }
+            if (values.isEmpty()) return;
+            java.util.Collections.sort(values);
+            StringBuilder csv = new StringBuilder();
+            for (Float value : values) {
+                if (csv.length() > 0) csv.append(',');
+                csv.append(number(value));
+            }
+            SharedPreferences p = prefs();
+            if (p != null && !csv.toString().equals(p.getString(SPEED_DEFAULTS_KEY, ""))) {
+                p.edit().putString(SPEED_DEFAULTS_KEY, csv.toString()).apply();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** 1.0 -> "1", 0.5 -> "0.5", 1.125 -> "1.125" */
+    public static String number(float value) {
+        String text = String.format(java.util.Locale.US, "%.3f", value);
+        while (text.endsWith("0")) text = text.substring(0, text.length() - 1);
+        if (text.endsWith(".")) text = text.substring(0, text.length() - 1);
+        return text;
+    }
+
+    private static String prefString(String key, String fallback) {
+        SharedPreferences p = prefs();
+        String value = p == null ? null : p.getString(key, fallback);
+        return value == null ? fallback : value;
     }
 }
