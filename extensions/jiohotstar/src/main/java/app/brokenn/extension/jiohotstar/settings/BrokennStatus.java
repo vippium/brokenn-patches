@@ -19,6 +19,9 @@ public final class BrokennStatus {
     public static boolean customSpeed = false;
     public static void customSpeed() { customSpeed = true; }
 
+    public static boolean doubleTapSkip = false;
+    public static void doubleTapSkip() { doubleTapSkip = true; }
+
     // Enable-call target; the patcher prepends one call per included patch.
     public static void load() {}
 }
