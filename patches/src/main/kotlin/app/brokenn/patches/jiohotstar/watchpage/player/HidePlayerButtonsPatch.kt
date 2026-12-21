@@ -3,7 +3,7 @@ package app.brokenn.patches.jiohotstar.watchpage.player
 import app.brokenn.patches.jiohotstar.misc.settings.openBrokennSettingsPatch
 import app.brokenn.patches.jiohotstar.shared.Constants
 import app.brokenn.patches.jiohotstar.shared.Constants.COMPATIBILITY_JIOHOTSTAR
-import app.brokenn.patches.jiohotstar.watchpage.tabs.AdaptiveTabConverterFingerprint
+import app.brokenn.patches.jiohotstar.watchpage.shared.landscapeTabLoop
 import app.brokenn.patches.jiohotstar.shared.Constants.TAB_WIDGET
 import app.brokenn.patches.jiohotstar.shared.Constants.TAB_WIDGET_DATA
 import app.brokenn.patches.jiohotstar.shared.enableStatus
@@ -71,30 +71,14 @@ val hidePlayerButtonsPatch = bytecodePatch(
             )
         }
 
-        val tabContainer = AdaptiveTabConverterFingerprint.method
+        val landscape = landscapeTabLoop()
+        val tabContainer = landscape.method
         val tabImpl = tabContainer.instrs()
-        val landscapeMarker = tabImpl.indexOfFirst { ins ->
-            ins.opcode == Opcode.CONST_STRING &&
-                ins.referenceText() == "getLandscapeTabsList(...)"
-        }
-        require(landscapeMarker >= 0) { "TabConverter: landscape tabs getter not found" }
-        val nextListMarker = tabImpl.withIndex().firstOrNull { (idx, ins) ->
-            idx > landscapeMarker && ins.opcode == Opcode.CONST_STRING &&
-                ins.referenceText()?.endsWith("List(...)") == true
-        }?.index ?: tabImpl.size
-        val landscapeSite = tabImpl.withIndex().firstOrNull { (idx, ins) ->
-            idx in landscapeMarker + 1 until nextListMarker &&
-                ins.opcode == Opcode.CHECK_CAST &&
-                ins.referenceText()?.contains(TAB_WIDGET) == true
-        }?.index ?: throw IllegalStateException("TabConverter: landscape cast not found")
-        val itemReg = tabContainer.getInstruction<OneRegisterInstruction>(landscapeSite).registerA
-        val landscapeHead = tabContainer.prevInstructionIndex(landscapeSite) { ins ->
-            ins.opcode == Opcode.INVOKE_INTERFACE &&
-                ins.referenceText()?.contains("Iterator;->hasNext") == true
-        }
-        require(landscapeHead >= 0) { "TabConverter: landscape loop head not found" }
+        val itemReg = landscape.elementRegister
 
-        requireRegistersSafeInLoop(tabImpl, landscapeSite + 1, landscapeHead, listOf(5, 6), "TabConverter")
+        requireRegistersSafeInLoop(
+            tabImpl, landscape.castIndex + 1, landscape.loopHead, listOf(5, 6), "TabConverter"
+        )
 
         val landscapeBlock = buildString {
             append("invoke-virtual {v$itemReg}, ${TAB_WIDGET}->getData()${TAB_WIDGET_DATA}\n")
@@ -107,9 +91,9 @@ val hidePlayerButtonsPatch = bytecodePatch(
             append("nop\n")
         }
         tabContainer.addInstructionsWithLabels(
-            landscapeSite + 1,
+            landscape.castIndex + 1,
             landscapeBlock,
-            ExternalLabel("pl_skip", tabImpl[landscapeHead])
+            ExternalLabel("pl_skip", tabImpl[landscape.loopHead])
         )
 
         val topBar = PlayerTopBarFingerprint.method
