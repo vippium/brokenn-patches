@@ -104,7 +104,8 @@ val removeVoiceAssistantPatch = bytecodePatch(
             fingerprint.method.returnEarly()
         }
 
-        runCatching {
+        // Required: a stale anchor here used to be swallowed and left the pill untouched.
+        run {
             val parser = CvdSubNavParserFingerprint.method
             val impl = parser.instrs()
             val anchorIdx = CvdSubNavParserFingerprint.instructionMatches[1].index
