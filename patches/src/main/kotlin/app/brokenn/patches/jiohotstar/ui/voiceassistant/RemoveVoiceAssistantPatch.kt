@@ -18,6 +18,7 @@ import app.brokenn.patches.jiohotstar.shared.Constants.ILLUSTRATION
 import app.brokenn.patches.jiohotstar.shared.Constants.ILLUSTRATION_PILL_DATA
 import app.brokenn.patches.jiohotstar.shared.Constants.ILLUSTRATION_PILL_SEGMENT
 import app.brokenn.patches.jiohotstar.shared.Constants.ILLUSTRATION_PILL_WIDGET
+import app.brokenn.patches.jiohotstar.shared.Constants.BROKENN_PREFS_CLASS
 import app.brokenn.patches.jiohotstar.shared.Constants.LOTTIE
 import app.brokenn.patches.shared.instrs
 import app.brokenn.patches.shared.instructionIndices
@@ -126,7 +127,6 @@ val removeVoiceAssistantPatch = bytecodePatch(
 
             val itReg = parser.findFreeRegister(b3Idx)
             val tmpReg = parser.findFreeRegister(b3Idx, itReg)
-            val strReg = parser.findFreeRegister(b3Idx, itReg, tmpReg)
 
             val block = """
                 invoke-virtual {v$pillReg}, ${ILLUSTRATION_PILL_WIDGET}->getData()${ILLUSTRATION_PILL_DATA}
@@ -148,8 +148,7 @@ val removeVoiceAssistantPatch = bytecodePatch(
                 move-result-object v$tmpReg
                 invoke-virtual {v$tmpReg}, ${LOTTIE}->getName()Ljava/lang/String;
                 move-result-object v$tmpReg
-                const-string v$strReg, "cvd_ask"
-                invoke-virtual {v$tmpReg, v$strReg}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+                invoke-static {v$tmpReg}, $BROKENN_PREFS_CLASS->isAskPill(Ljava/lang/String;)Z
                 move-result v$tmpReg
                 if-eqz v$tmpReg, :seg_loop
                 const/4 v4, 0x0

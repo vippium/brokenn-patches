@@ -266,6 +266,27 @@ public final class BrokennPrefs {
         return flag("hide_sponsored_pills");
     }
 
+    /**
+     * Tab decision for the watch page: sponsored brand tabs first, then the user's hidden titles.
+     * Keeping the string checks here means the hook only has to pass title and space URL.
+     */
+    public static boolean shouldSkipTab(String title, String spaceUrl) {
+        if (spaceUrl != null && hideBrandTabs() && spaceUrl.contains("BrandTab")) return true;
+        return isTabHidden(title);
+    }
+
+    /** True when a pill's lottie name marks it as a sponsored placement. */
+    public static boolean isSponsoredPill(String lottieName) {
+        if (lottieName == null || !hideSponsoredPills()) return false;
+        String name = lottieName.toLowerCase(java.util.Locale.ROOT);
+        return name.contains("swiggy") || name.contains("instamart");
+    }
+
+    /** True when a pill segment belongs to the voice assistant orb. */
+    public static boolean isAskPill(String lottieName) {
+        return lottieName != null && lottieName.contains("cvd_ask");
+    }
+
     private static boolean flag(String key) {
         SharedPreferences p = prefs();
         return p != null && p.getBoolean(key, false);
