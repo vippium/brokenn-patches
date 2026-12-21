@@ -35,6 +35,7 @@ val hideWatchPageElementsPatch = bytecodePatch(
     execute {
         enableStatus("hideWatchPageElements")
 
+        // Tabs: the hook only hands over the title and space URL, the decision lives in Java.
         val tabContainer = AdaptiveTabConverterFingerprint.method
         val tabImpl = tabContainer.instrs()
         val castIdx = tabImpl.indexOfFirst { ins ->
@@ -51,28 +52,21 @@ val hideWatchPageElementsPatch = bytecodePatch(
         require(tabHead >= 0) { "TabConverter: loop head not found" }
 
         val block = buildString {
-            append("invoke-static {}, ${Constants.BROKENN_PREFS_CLASS}->hideBrandTabs()Z\n")
-            append("move-result v5\n")
-            append("if-eqz v5, :tab_titles\n")
+            append("const/4 v4, 0x0\n")
             append("invoke-virtual {v1}, ${TAB_WIDGET}->getData()${TAB_WIDGET_DATA}\n")
+            append("move-result-object v5\n")
+            append("invoke-virtual {v5}, ${TAB_WIDGET_DATA}->getUrl()${TAB_WIDGET_URL}\n")
+            append("move-result-object v5\n")
+            append("if-eqz v5, :tab_url_done\n")
+            append("invoke-virtual {v5}, ${TAB_WIDGET_URL}->getSpaceUrl()Ljava/lang/String;\n")
             append("move-result-object v4\n")
-            append("invoke-virtual {v4}, ${TAB_WIDGET_DATA}->getUrl()${TAB_WIDGET_URL}\n")
-            append("move-result-object v4\n")
-            append("if-eqz v4, :tab_titles\n")
-            append("invoke-virtual {v4}, ${TAB_WIDGET_URL}->getSpaceUrl()Ljava/lang/String;\n")
-            append("move-result-object v4\n")
-            append("const-string v5, \"BrandTab\"\n")
-            append("invoke-virtual {v4, v5}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z\n")
-            append("move-result v5\n")
-            append("if-eqz v5, :tab_titles\n")
-            append("goto/16 :tab_skip\n")
-            append(":tab_titles\n")
+            append(":tab_url_done\n")
             append("invoke-virtual {v1}, ${TAB_WIDGET}->getData()${TAB_WIDGET_DATA}\n")
-            append("move-result-object v4\n")
-            append("invoke-virtual {v4}, ${TAB_WIDGET_DATA}->getTitle()Ljava/lang/String;\n")
-            append("move-result-object v4\n")
-            append(Constants.prefsStringCall("isTabHidden", "4", "5"))
-            append("if-eqz v5, :tab_keep\n")
+            append("move-result-object v5\n")
+            append("invoke-virtual {v5}, ${TAB_WIDGET_DATA}->getTitle()Ljava/lang/String;\n")
+            append("move-result-object v5\n")
+            append(Constants.prefsStringPairCall("shouldSkipTab", "5", "4", "6"))
+            append("if-eqz v6, :tab_keep\n")
             append("goto/16 :tab_skip\n")
             append(":tab_keep\n")
             append("nop\n")
@@ -84,8 +78,8 @@ val hideWatchPageElementsPatch = bytecodePatch(
         )
 
         run {
+            // Sponsored pills: same idea, the lottie name is the only thing the hook extracts.
             val conv = PillConverterFingerprint.method
-
             val convImpl = conv.instrs()
             val hasIllIdx = convImpl.indexOfFirst { ins ->
                 ins.opcode == Opcode.INVOKE_VIRTUAL &&
@@ -101,25 +95,13 @@ val hideWatchPageElementsPatch = bytecodePatch(
             require(head >= 0) { "PillConverter: loop head not found" }
 
             val pillBlock = buildString {
-                append("invoke-static {}, ${Constants.BROKENN_PREFS_CLASS}->hideSponsoredPills()Z\n")
-                append("move-result v6\n")
-                append("if-eqz v6, :sw_ok\n")
                 append("invoke-virtual {v3}, ${ILLUSTRATION_PILL_SEGMENT}->getIllustration()${ILLUSTRATION}\n")
                 append("move-result-object v5\n")
                 append("invoke-virtual {v5}, ${ILLUSTRATION}->getLottie()${LOTTIE}\n")
                 append("move-result-object v5\n")
                 append("invoke-virtual {v5}, ${LOTTIE}->getName()Ljava/lang/String;\n")
                 append("move-result-object v5\n")
-                append("const-string v6, \"swiggy\"\n")
-                append("invoke-virtual {v5, v6}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z\n")
-                append("move-result v6\n")
-                append("if-eqz v6, :sw2\n")
-                append("const/4 v4, 0x0\n")
-                append("goto/16 :sw_skip\n")
-                append(":sw2\n")
-                append("const-string v6, \"instamart\"\n")
-                append("invoke-virtual {v5, v6}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z\n")
-                append("move-result v6\n")
+                append(Constants.prefsStringCall("isSponsoredPill", "5", "6"))
                 append("if-eqz v6, :sw_ok\n")
                 append("const/4 v4, 0x0\n")
                 append("goto/16 :sw_skip\n")
@@ -132,11 +114,15 @@ val hideWatchPageElementsPatch = bytecodePatch(
                 ExternalLabel("sw_skip", convImpl[head])
             )
 
+            // Drop the sub-menu entry when the pill carried no segments at all.
             val parser = SubNavParserFingerprint.method
             val parserImpl = parser.instrs()
             val convIdx = parserImpl.indexOfFirst { ins ->
                 ins.opcode == Opcode.INVOKE_STATIC &&
-                    ins.referenceText()?.contains("(Lcom/hotstar/ui/model/widget/IllustrationPillWidget;)Lcom/hotstar/bff/models/widget/BffIllustrationPillWidget;") == true
+                    ins.referenceText()?.contains(
+                        "(Lcom/hotstar/ui/model/widget/IllustrationPillWidget;)" +
+                            "Lcom/hotstar/bff/models/widget/BffIllustrationPillWidget;"
+                    ) == true
             }
             require(convIdx > 0) { "SubNavParser: pill converter call not found" }
             val pillReg = parser.getInstruction<OneRegisterInstruction>(convIdx + 1).registerA
