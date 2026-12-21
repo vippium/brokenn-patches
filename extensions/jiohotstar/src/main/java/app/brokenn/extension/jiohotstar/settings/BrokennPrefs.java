@@ -271,20 +271,17 @@ public final class BrokennPrefs {
      * Keeping the string checks here means the hook only has to pass title and space URL.
      */
     public static boolean shouldSkipTab(String title, String spaceUrl) {
-        if (spaceUrl != null && hideBrandTabs() && spaceUrl.contains("BrandTab")) return true;
-        return isTabHidden(title);
+        return BrokennLogic.shouldSkipTab(hideBrandTabs(), spaceUrl, isTabHidden(title));
     }
 
     /** True when a pill's lottie name marks it as a sponsored placement. */
     public static boolean isSponsoredPill(String lottieName) {
-        if (lottieName == null || !hideSponsoredPills()) return false;
-        String name = lottieName.toLowerCase(java.util.Locale.ROOT);
-        return name.contains("swiggy") || name.contains("instamart");
+        return BrokennLogic.isSponsoredPill(lottieName, hideSponsoredPills());
     }
 
     /** True when a pill segment belongs to the voice assistant orb. */
     public static boolean isAskPill(String lottieName) {
-        return lottieName != null && lottieName.contains("cvd_ask");
+        return BrokennLogic.isAskPill(lottieName);
     }
 
     private static boolean flag(String key) {
@@ -303,38 +300,12 @@ public final class BrokennPrefs {
 
     /** Parses a comma or newline separated list into ascending, de-duplicated speeds. */
     public static java.util.ArrayList<Float> parseSpeeds(String raw) {
-        java.util.ArrayList<Float> values = new java.util.ArrayList<Float>();
-        if (raw == null) return values;
-        for (String part : raw.split("[,\\n\\r]")) {
-            try {
-                float value = Float.parseFloat(part.trim().replace("x", "").replace("X", ""));
-                if (value >= SPEED_MIN && value <= SPEED_MAX && !values.contains(value)) {
-                    values.add(value);
-                }
-            } catch (Throwable ignored) {
-            }
-        }
-        java.util.Collections.sort(values);
-        return values;
+        return BrokennLogic.parseSpeeds(raw);
     }
 
     /** Editor input: strictly one speed per line, so stray commas are not treated as separators. */
     public static java.util.ArrayList<Float> parseSpeedLines(String raw) {
-        java.util.ArrayList<Float> values = new java.util.ArrayList<Float>();
-        if (raw == null) return values;
-        for (String line : raw.split("\n")) {
-            String text = line.trim().replace("x", "").replace("X", "").trim();
-            if (text.length() == 0) continue;
-            try {
-                float value = Float.parseFloat(text);
-                if (value >= SPEED_MIN && value <= SPEED_MAX && !values.contains(value)) {
-                    values.add(value);
-                }
-            } catch (Throwable ignored) {
-            }
-        }
-        java.util.Collections.sort(values);
-        return values;
+        return BrokennLogic.parseSpeedLines(raw);
     }
 
     /** Configured speeds, ascending. Empty means the stock JioHotstar list is used. */
@@ -463,12 +434,11 @@ public final class BrokennPrefs {
 
     /** Seconds to skip for a double tap count, honouring the initial value and the increment. */
     public static int skipSeconds(int taps) {
-        int count = taps < 1 ? 1 : taps;
-        return skipInitial() + (count - 1) * skipIncrement();
+        return BrokennLogic.skipSeconds(taps, skipInitial(), skipIncrement());
     }
 
     private static int clampSkip(int seconds) {
-        return seconds < SKIP_MIN ? SKIP_MIN : (seconds > SKIP_MAX ? SKIP_MAX : seconds);
+        return BrokennLogic.clampSkip(seconds);
     }
 
     private static int prefInt(String key, int fallback) {
@@ -478,10 +448,7 @@ public final class BrokennPrefs {
 
     /** 1.0 -> "1", 0.5 -> "0.5", 1.125 -> "1.125" */
     public static String number(float value) {
-        String text = String.format(java.util.Locale.US, "%.3f", value);
-        while (text.endsWith("0")) text = text.substring(0, text.length() - 1);
-        if (text.endsWith(".")) text = text.substring(0, text.length() - 1);
-        return text;
+        return BrokennLogic.number(value);
     }
 
     private static String prefString(String key, String fallback) {
