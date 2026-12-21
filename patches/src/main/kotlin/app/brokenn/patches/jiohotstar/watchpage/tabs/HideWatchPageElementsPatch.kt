@@ -12,6 +12,7 @@ import app.brokenn.patches.jiohotstar.shared.Constants.TAB_WIDGET
 import app.brokenn.patches.jiohotstar.shared.Constants.TAB_WIDGET_DATA
 import app.brokenn.patches.jiohotstar.shared.Constants.TAB_WIDGET_URL
 import app.brokenn.patches.jiohotstar.shared.enableStatus
+import app.brokenn.patches.jiohotstar.watchpage.shared.portraitTabLoop
 import app.brokenn.patches.shared.instrs
 import app.brokenn.patches.shared.prevInstructionIndex
 import app.brokenn.patches.shared.referenceText
@@ -36,20 +37,9 @@ val hideWatchPageElementsPatch = bytecodePatch(
         enableStatus("hideWatchPageElements")
 
         // Tabs: the hook only hands over the title and space URL, the decision lives in Java.
-        val tabContainer = AdaptiveTabConverterFingerprint.method
+        val tabs = portraitTabLoop()
+        val tabContainer = tabs.method
         val tabImpl = tabContainer.instrs()
-        val castIdx = tabImpl.indexOfFirst { ins ->
-            ins.opcode == Opcode.CHECK_CAST &&
-                ins.referenceText()?.contains(TAB_WIDGET) == true
-        }
-        require(castIdx > 0) { "TabConverter: TabWidget cast not found" }
-        val tabReg = tabContainer.getInstruction<OneRegisterInstruction>(castIdx).registerA
-        require(tabReg == 1) { "TabConverter: unexpected tab register v$tabReg" }
-        val tabHead = tabContainer.prevInstructionIndex(castIdx) { ins ->
-            ins.opcode == Opcode.INVOKE_INTERFACE &&
-                ins.referenceText()?.contains("Iterator;->hasNext") == true
-        }
-        require(tabHead >= 0) { "TabConverter: loop head not found" }
 
         val block = buildString {
             append("const/4 v4, 0x0\n")
@@ -72,9 +62,9 @@ val hideWatchPageElementsPatch = bytecodePatch(
             append("nop\n")
         }
         tabContainer.addInstructionsWithLabels(
-            castIdx + 1,
+            tabs.castIndex + 1,
             block,
-            ExternalLabel("tab_skip", tabImpl[tabHead])
+            ExternalLabel("tab_skip", tabImpl[tabs.loopHead])
         )
 
         run {
