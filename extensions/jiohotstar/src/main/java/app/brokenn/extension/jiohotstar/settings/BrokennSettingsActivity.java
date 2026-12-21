@@ -255,6 +255,151 @@ public class BrokennSettingsActivity extends Activity {
             addSpeedRow(speedCard);
             removeTrailingDivider(speedCard);
         }
+
+        if (BrokennStatus.doubleTapSkip) {
+            addStaticHeading(contentRoot, "SEEK");
+            LinearLayout skipCard = newCard(contentRoot);
+            addSkipRow(skipCard);
+            removeTrailingDivider(skipCard);
+        }
+    }
+
+    private void addSkipRow(LinearLayout card) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(20), dp(12), dp(20), dp(12));
+
+        LinearLayout labels = new LinearLayout(this);
+        labels.setOrientation(LinearLayout.VERTICAL);
+        labels.addView(text("Double tap skip", 15, FG, false));
+        TextView descText = text(BrokennPrefs.skipSummary(), 12, SUBTLE, false);
+        descText.setPadding(0, dp(1), dp(12), 0);
+        labels.addView(descText);
+        row.addView(labels, new LinearLayout.LayoutParams(
+            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showSkipDialog();
+            }
+        });
+        addRipple(row, false);
+        card.addView(row);
+    }
+
+    private void showSkipDialog() {
+        final android.app.Dialog dialog = new android.app.Dialog(this);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable panel = new GradientDrawable();
+        panel.setColor(SURFACE);
+        panel.setCornerRadius(dp(20));
+        panel.setStroke(dp(1), SURFACE_STROKE);
+        box.setBackground(panel);
+        int pad = dp(20);
+        box.setPadding(pad, pad, pad, dp(16));
+
+        box.addView(text("Double tap skip", 17, FG, true));
+        TextView subtitle = text("Seconds, from 1 to 60.", 12.5f, SUBTLE, false);
+        subtitle.setPadding(0, dp(6), 0, dp(14));
+        box.addView(subtitle);
+
+        final EditText initial = skipField("First tap", BrokennPrefs.skipInitial());
+        box.addView(initial);
+        final EditText increment = skipField("Each extra tap", BrokennPrefs.skipIncrement());
+        LinearLayout.LayoutParams incrementParams = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        incrementParams.topMargin = dp(10);
+        box.addView(increment, incrementParams);
+
+        LinearLayout buttons = new LinearLayout(this);
+        buttons.setOrientation(LinearLayout.HORIZONTAL);
+        buttons.setGravity(Gravity.CENTER_VERTICAL);
+        buttons.setPadding(0, dp(16), 0, 0);
+
+        TextView reset = text("Reset", 14, SUBTLE, true);
+        reset.setPadding(dp(16), dp(10), dp(16), dp(10));
+        reset.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                initial.setText("10");
+                increment.setText("10");
+            }
+        });
+        buttons.addView(reset);
+
+        buttons.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
+
+        TextView cancel = text("Cancel", 14, SUBTLE, true);
+        cancel.setPadding(dp(16), dp(10), dp(16), dp(10));
+        cancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+            }
+        });
+        buttons.addView(cancel);
+
+        TextView ok = text("Save", 14, 0xFFFFFFFF, true);
+        GradientDrawable okBg = new GradientDrawable();
+        okBg.setColor(ACCENT);
+        okBg.setCornerRadius(dp(999));
+        ok.setBackground(okBg);
+        ok.setPadding(dp(20), dp(10), dp(20), dp(10));
+        LinearLayout.LayoutParams okParams = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        okParams.leftMargin = dp(10);
+        buttons.addView(ok, okParams);
+        box.addView(buttons);
+
+        ok.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                BrokennPrefs.setSkipInitial(skipValue(initial));
+                BrokennPrefs.setSkipIncrement(skipValue(increment));
+                dialog.dismiss();
+                rebuild(PAGE_PLAYER);
+            }
+        });
+
+        dialog.setContentView(box);
+        android.view.Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
+            android.view.WindowManager.LayoutParams params = window.getAttributes();
+            params.width = Math.round(320 * getResources().getDisplayMetrics().density);
+            window.setAttributes(params);
+        }
+        dialog.show();
+    }
+
+    private EditText skipField(String hint, int value) {
+        EditText input = new EditText(this);
+        input.setHint(hint);
+        input.setText(String.valueOf(value));
+        input.setTextColor(FG);
+        input.setHintTextColor(SUBTLE);
+        input.setTextSize(15f);
+        input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        GradientDrawable field = new GradientDrawable();
+        field.setColor(0xFF0F0F14);
+        field.setCornerRadius(dp(12));
+        field.setStroke(dp(1), SURFACE_STROKE);
+        input.setBackground(field);
+        input.setPadding(dp(12), dp(10), dp(12), dp(10));
+        return input;
+    }
+
+    private int skipValue(EditText input) {
+        try {
+            return Integer.parseInt(input.getText().toString().trim());
+        } catch (Throwable t) {
+            return 10;
+        }
     }
 
     private void addSpeedRow(LinearLayout card) {

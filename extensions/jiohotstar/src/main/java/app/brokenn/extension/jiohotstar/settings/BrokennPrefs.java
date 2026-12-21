@@ -411,6 +411,50 @@ public final class BrokennPrefs {
         }
     }
 
+    // ------------------------------------------------------------ double tap skip
+
+    private static final String SKIP_INITIAL_KEY = "skip_initial";
+    private static final String SKIP_INCREMENT_KEY = "skip_increment";
+    private static final int SKIP_MIN = 1;
+    private static final int SKIP_MAX = 60;
+
+    public static int skipInitial() {
+        return prefInt(SKIP_INITIAL_KEY, 10);
+    }
+
+    public static int skipIncrement() {
+        return prefInt(SKIP_INCREMENT_KEY, 10);
+    }
+
+    public static void setSkipInitial(int seconds) {
+        SharedPreferences p = prefs();
+        if (p != null) p.edit().putInt(SKIP_INITIAL_KEY, clampSkip(seconds)).apply();
+    }
+
+    public static void setSkipIncrement(int seconds) {
+        SharedPreferences p = prefs();
+        if (p != null) p.edit().putInt(SKIP_INCREMENT_KEY, clampSkip(seconds)).apply();
+    }
+
+    public static String skipSummary() {
+        return skipInitial() + "s, then +" + skipIncrement() + "s per tap";
+    }
+
+    /** Seconds to skip for a double tap count, honouring the initial value and the increment. */
+    public static int skipSeconds(int taps) {
+        int count = taps < 1 ? 1 : taps;
+        return skipInitial() + (count - 1) * skipIncrement();
+    }
+
+    private static int clampSkip(int seconds) {
+        return seconds < SKIP_MIN ? SKIP_MIN : (seconds > SKIP_MAX ? SKIP_MAX : seconds);
+    }
+
+    private static int prefInt(String key, int fallback) {
+        SharedPreferences p = prefs();
+        return p == null ? fallback : p.getInt(key, fallback);
+    }
+
     /** 1.0 -> "1", 0.5 -> "0.5", 1.125 -> "1.125" */
     public static String number(float value) {
         String text = String.format(java.util.Locale.US, "%.3f", value);
