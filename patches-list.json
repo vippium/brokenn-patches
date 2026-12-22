@@ -45,7 +45,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.11.23.1",
+              "version": "26.12.07.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -288,7 +288,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.11.23.1",
+              "version": "26.12.07.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -315,7 +315,7 @@
           "formFactor": "TV",
           "targets": [
             {
-              "version": "26.11.09.3",
+              "version": "26.12.07.0",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -408,6 +408,33 @@
       "options": []
     },
     {
+      "name": "Custom playback speed",
+      "description": "Chooses which speeds the player's speed menu offers.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "in.startv.hotstar",
+          "name": "JioHotstar",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#1A237E",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.07.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Customize navigation bar",
       "description": "Hides and reorders buttons in the bottom navigation bar.",
       "default": true,
@@ -423,7 +450,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.11.23.1",
+              "version": "26.12.07.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -594,6 +621,33 @@
           "targets": [
             {
               "version": "10.14.5",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Double tap skip",
+      "description": "Sets how far a double tap skips and how much each extra tap adds.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "in.startv.hotstar",
+          "name": "JioHotstar",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#1A237E",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.07.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -836,7 +890,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.11.23.1",
+              "version": "26.12.07.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -863,7 +917,7 @@
           "formFactor": "TV",
           "targets": [
             {
-              "version": "26.11.09.3",
+              "version": "26.12.07.0",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -944,7 +998,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.11.23.1",
+              "version": "26.12.07.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -971,7 +1025,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.11.23.1",
+              "version": "26.12.07.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1025,7 +1079,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.11.23.1",
+              "version": "26.12.07.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1052,7 +1106,7 @@
           "formFactor": "TV",
           "targets": [
             {
-              "version": "26.11.09.3",
+              "version": "26.12.07.0",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1079,7 +1133,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.11.23.1",
+              "version": "26.12.07.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1106,7 +1160,7 @@
           "formFactor": "TV",
           "targets": [
             {
-              "version": "26.11.09.3",
+              "version": "26.12.07.0",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1145,33 +1199,6 @@
       "options": []
     },
     {
-      "name": "Hide VIP upsells",
-      "description": "Hides the VIP pills on the home header and in the video player.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "com.captha.didymoi",
-          "name": "HiTV",
-          "description": null,
-          "apkFileType": null,
-          "appIconColor": "#E50914",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "2.1.1",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
       "name": "Hide kids profile",
       "description": "Removes the kids profile from the profile picker.",
       "default": true,
@@ -1187,7 +1214,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.11.23.1",
+              "version": "26.12.07.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1214,7 +1241,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.11.23.1",
+              "version": "26.12.07.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1241,7 +1268,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.11.23.1",
+              "version": "26.12.07.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1295,7 +1322,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.11.23.1",
+              "version": "26.12.07.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1322,7 +1349,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.11.23.1",
+              "version": "26.12.07.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1349,7 +1376,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.11.23.1",
+              "version": "26.12.07.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1376,7 +1403,7 @@
           "formFactor": "TV",
           "targets": [
             {
-              "version": "26.11.09.3",
+              "version": "26.12.07.0",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1457,7 +1484,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.11.23.1",
+              "version": "26.12.07.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1524,33 +1551,6 @@
     },
     {
       "name": "Remove ads",
-      "description": "Removes the splash, interstitial, banner and rewarded video ads.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "com.captha.didymoi",
-          "name": "HiTV",
-          "description": null,
-          "apkFileType": null,
-          "appIconColor": "#E50914",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "2.1.1",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Remove ads",
       "description": "Removes pre-roll, mid-roll, live-match and home-feed ads.",
       "default": true,
       "category": null,
@@ -1565,7 +1565,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.11.23.1",
+              "version": "26.12.07.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1592,7 +1592,7 @@
           "formFactor": "TV",
           "targets": [
             {
-              "version": "26.11.09.3",
+              "version": "26.12.07.0",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1673,7 +1673,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.11.23.1",
+              "version": "26.12.07.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1970,7 +1970,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "26.11.23.1",
+              "version": "26.12.07.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
