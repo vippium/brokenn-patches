@@ -249,18 +249,19 @@ public class BrokennSettingsActivity extends Activity {
         addToggle(card, "Cast", "Removes the cast button from the top bar.", "hide_player_top_cast", false, true);
         removeTrailingDivider(card);
 
-        if (BrokennStatus.customSpeed) {
-            addStaticHeading(contentRoot, "SPEED MENU");
-            LinearLayout speedCard = newCard(contentRoot);
-            addSpeedRow(speedCard);
-            removeTrailingDivider(speedCard);
-        }
-
-        if (BrokennStatus.doubleTapSkip) {
-            addStaticHeading(contentRoot, "SEEK");
-            LinearLayout skipCard = newCard(contentRoot);
-            addSkipRow(skipCard);
-            removeTrailingDivider(skipCard);
+        if (BrokennStatus.customSpeed || BrokennStatus.doubleTapSkip) {
+            addStaticHeading(contentRoot, "PLAYBACK TWEAKS");
+            LinearLayout playbackCard = newCard(contentRoot);
+            if (BrokennStatus.customSpeed) {
+                addSpeedRow(playbackCard);
+            }
+            if (BrokennStatus.customSpeed && BrokennStatus.doubleTapSkip) {
+                addDivider(playbackCard);
+            }
+            if (BrokennStatus.doubleTapSkip) {
+                addSkipRow(playbackCard);
+            }
+            removeTrailingDivider(playbackCard);
         }
     }
 
@@ -272,7 +273,7 @@ public class BrokennSettingsActivity extends Activity {
 
         LinearLayout labels = new LinearLayout(this);
         labels.setOrientation(LinearLayout.VERTICAL);
-        labels.addView(text("Double tap skip", 15, FG, false));
+        labels.addView(text("Custom double tap skip", 15, FG, false));
         TextView descText = text(BrokennPrefs.skipSummary(), 12, SUBTLE, false);
         descText.setPadding(0, dp(1), dp(12), 0);
         labels.addView(descText);
@@ -303,7 +304,7 @@ public class BrokennSettingsActivity extends Activity {
         int pad = dp(20);
         box.setPadding(pad, pad, pad, dp(16));
 
-        box.addView(text("Double tap skip", 17, FG, true));
+        box.addView(text("Custom double tap skip", 17, FG, true));
         TextView subtitle = text("Seconds, from 1 to 60.", 12.5f, SUBTLE, false);
         subtitle.setPadding(0, dp(6), 0, dp(14));
         box.addView(subtitle);
@@ -410,7 +411,7 @@ public class BrokennSettingsActivity extends Activity {
 
         LinearLayout labels = new LinearLayout(this);
         labels.setOrientation(LinearLayout.VERTICAL);
-        labels.addView(text("Playback speed", 15, FG, false));
+        labels.addView(text("Custom playback speed", 15, FG, false));
         TextView descText = text(speedSummary(), 12, SUBTLE, false);
         descText.setPadding(0, dp(1), dp(12), 0);
         labels.addView(descText);
@@ -480,7 +481,7 @@ public class BrokennSettingsActivity extends Activity {
         int pad = dp(20);
         box.setPadding(pad, pad, pad, dp(16));
 
-        box.addView(text("Playback speed", 17, FG, true));
+        box.addView(text("Custom playback speed", 17, FG, true));
         TextView subtitle = text(
             "One speed per line, anything from 0.25 to 10. Empty means the JioHotstar default menu.",
             12.5f, SUBTLE, false);
