@@ -18,6 +18,7 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 
 // Hidden settings screen, built in code (no resources); rows persist to "brokenn_prefs".
@@ -305,17 +306,47 @@ public class BrokennSettingsActivity extends Activity {
         box.setPadding(pad, pad, pad, dp(16));
 
         box.addView(text("Custom double tap skip", 17, FG, true));
-        TextView subtitle = text("Seconds, from 1 to 60.", 12.5f, SUBTLE, false);
-        subtitle.setPadding(0, dp(6), 0, dp(14));
+        TextView subtitle = text("Drag the slider, or tap \u2212 / + to move one second.",
+            12.5f, SUBTLE, false);
+        subtitle.setPadding(0, dp(6), 0, dp(10));
         box.addView(subtitle);
 
-        final EditText initial = skipField("First tap", BrokennPrefs.skipInitial());
-        box.addView(initial);
-        final EditText increment = skipField("Each extra tap", BrokennPrefs.skipIncrement());
-        LinearLayout.LayoutParams incrementParams = new LinearLayout.LayoutParams(
+        final int[] values = { BrokennPrefs.skipInitial(), BrokennPrefs.skipIncrement() };
+        final TextView[] valueViews = new TextView[2];
+        final SeekBar[] bars = new SeekBar[2];
+        final TextView preview = text("", 13, FG, false);
+
+        final Runnable refresh = new Runnable() {
+            @Override
+            public void run() {
+                for (int i = 0; i < 2; i++) {
+                    if (valueViews[i] != null) valueViews[i].setText(values[i] + "s");
+                    if (bars[i] != null) bars[i].setProgress(values[i] - 1);
+                }
+                preview.setText("1st " + values[0] + "s     2nd " + (values[0] + values[1])
+                    + "s     3rd " + (values[0] + 2 * values[1]) + "s");
+            }
+        };
+
+        addSkipSlider(box, "First tap", "double tap once", 0, values, valueViews, bars, refresh);
+        addSkipSlider(box, "Each extra tap", "while the ripple is still showing", 1,
+            values, valueViews, bars, refresh);
+
+        LinearLayout previewCard = new LinearLayout(this);
+        previewCard.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable previewBg = new GradientDrawable();
+        previewBg.setColor(0xFF0F0F14);
+        previewBg.setCornerRadius(dp(14));
+        previewBg.setStroke(dp(1), SURFACE_STROKE);
+        previewCard.setBackground(previewBg);
+        previewCard.setPadding(dp(14), dp(12), dp(14), dp(12));
+        previewCard.addView(text("WHAT YOU GET", 10.5f, SUBTLE, true));
+        preview.setPadding(0, dp(6), 0, 0);
+        previewCard.addView(preview);
+        LinearLayout.LayoutParams previewParams = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        incrementParams.topMargin = dp(10);
-        box.addView(increment, incrementParams);
+        previewParams.topMargin = dp(14);
+        box.addView(previewCard, previewParams);
 
         LinearLayout buttons = new LinearLayout(this);
         buttons.setOrientation(LinearLayout.HORIZONTAL);
@@ -327,12 +358,12 @@ public class BrokennSettingsActivity extends Activity {
         reset.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                initial.setText("10");
-                increment.setText("10");
+                values[0] = 10;
+                values[1] = 10;
+                refresh.run();
             }
         });
         buttons.addView(reset);
-
         buttons.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
 
         TextView cancel = text("Cancel", 14, SUBTLE, true);
@@ -360,8 +391,8 @@ public class BrokennSettingsActivity extends Activity {
         ok.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                BrokennPrefs.setSkipInitial(skipValue(initial));
-                BrokennPrefs.setSkipIncrement(skipValue(increment));
+                BrokennPrefs.setSkipInitial(values[0]);
+                BrokennPrefs.setSkipIncrement(values[1]);
                 dialog.dismiss();
                 rebuild(PAGE_PLAYER);
             }
@@ -372,35 +403,92 @@ public class BrokennSettingsActivity extends Activity {
         if (window != null) {
             window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
             android.view.WindowManager.LayoutParams params = window.getAttributes();
-            params.width = Math.round(320 * getResources().getDisplayMetrics().density);
+            params.width = Math.round(340 * getResources().getDisplayMetrics().density);
             window.setAttributes(params);
         }
         dialog.show();
+        refresh.run();
     }
 
-    private EditText skipField(String hint, int value) {
-        EditText input = new EditText(this);
-        input.setHint(hint);
-        input.setText(String.valueOf(value));
-        input.setTextColor(FG);
-        input.setHintTextColor(SUBTLE);
-        input.setTextSize(15f);
-        input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
-        GradientDrawable field = new GradientDrawable();
-        field.setColor(0xFF0F0F14);
-        field.setCornerRadius(dp(12));
-        field.setStroke(dp(1), SURFACE_STROKE);
-        input.setBackground(field);
-        input.setPadding(dp(12), dp(10), dp(12), dp(10));
-        return input;
+    /** A labelled slider with one second steppers on either side, so both hands work. */
+    private void addSkipSlider(LinearLayout parent, String label, String hint, final int index,
+                               final int[] values, final TextView[] valueViews,
+                               final SeekBar[] bars, final Runnable refresh) {
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(0, dp(6), 0, 0);
+
+        LinearLayout labels = new LinearLayout(this);
+        labels.setOrientation(LinearLayout.VERTICAL);
+        labels.addView(text(label, 14, FG, false));
+        TextView hintView = text(hint, 11.5f, SUBTLE, false);
+        hintView.setPadding(0, dp(1), dp(12), 0);
+        labels.addView(hintView);
+        header.addView(labels, new LinearLayout.LayoutParams(
+            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        valueViews[index] = text("", 22, ACCENT, true);
+        header.addView(valueViews[index]);
+        parent.addView(header);
+
+        LinearLayout control = new LinearLayout(this);
+        control.setOrientation(LinearLayout.HORIZONTAL);
+        control.setGravity(Gravity.CENTER_VERTICAL);
+        control.setPadding(0, dp(2), 0, dp(2));
+
+        TextView minus = stepButton("\u2212");
+        TextView plus = stepButton("+");
+        SeekBar bar = new SeekBar(this);
+        bar.setMax(59);
+        bars[index] = bar;
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                values[index] = progress + 1;
+                if (fromUser) refresh.run();
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+            }
+        });
+        minus.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                values[index] = Math.max(1, values[index] - 1);
+                refresh.run();
+            }
+        });
+        plus.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                values[index] = Math.min(60, values[index] + 1);
+                refresh.run();
+            }
+        });
+
+        control.addView(minus);
+        control.addView(bar, new LinearLayout.LayoutParams(
+            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        control.addView(plus);
+        parent.addView(control);
     }
 
-    private int skipValue(EditText input) {
-        try {
-            return Integer.parseInt(input.getText().toString().trim());
-        } catch (Throwable t) {
-            return 10;
-        }
+    private TextView stepButton(String symbol) {
+        TextView button = text(symbol, 18, FG, true);
+        button.setGravity(Gravity.CENTER);
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(0xFF23232C);
+        background.setCornerRadius(dp(999));
+        background.setStroke(dp(1), SURFACE_STROKE);
+        button.setBackground(background);
+        button.setLayoutParams(new LinearLayout.LayoutParams(dp(34), dp(34)));
+        return button;
     }
 
     private void addSpeedRow(LinearLayout card) {
