@@ -44,10 +44,11 @@ val doubleTapSkipPatch = bytecodePatch(
         val labels = mutableListOf<MutableMethod>()
         classDefForEach { candidate ->
             for (method in mutableClassDefBy(candidate).methods) {
-                when {
-                    method.isSkipSeek() -> seekers += method
-                    method.isSkipLabel() -> labels += method
-                    method.isSkipIndicator() -> overlays += method
+                when (method.skipHook()) {
+                    SkipHook.SEEK -> seekers += method
+                    SkipHook.INDICATOR -> overlays += method
+                    SkipHook.LABEL -> labels += method
+                    SkipHook.NONE -> Unit
                 }
             }
         }
@@ -102,77 +103,71 @@ private fun MutableMethod.applyConfiguredScale() {
     }
 }
 
+private enum class SkipHook { SEEK, INDICATOR, LABEL, NONE }
+
 /**
- * A double tap seek: it takes the tap count, scales it by 10.0f, converts seconds to millis and
- * turns the result into a progress delta. Forward and backward share this shape.
+ * Classifies a method as one of the three places JioHotstar hardcodes ten seconds.
+ *
+ * The cheap shape filters run first so most of the app never has its instructions read, and a
+ * candidate is walked once instead of once per rule: on a 14 dex build this is the difference
+ * between seconds and a minute of patching.
  */
-private fun Method.isSkipSeek(): Boolean {
-    if (returnType != "V") return false
-    if (parameterTypes.size != 1 || parameterTypes.first().toString() != "I") return false
-    val instructions = implementation?.instructions ?: return false
+private fun Method.skipHook(): SkipHook {
+    val returnsVoid = returnType == "V"
+    val takesInt = parameterTypes.isNotEmpty() && parameterTypes.first().toString() == "I"
+    val returnsObject = returnType == "Ljava/lang/Object;"
+
+    val seekShape = returnsVoid && parameterTypes.size == 1 && takesInt
+    val labelShape = returnsVoid && takesInt
+    if (!seekShape && !labelShape && !returnsObject) return SkipHook.NONE
+
+    val instructions = implementation?.instructions ?: return SkipHook.NONE
     var scalesSeconds = false
     var convertsMillis = false
     var multiplies = false
-    for (instruction in instructions) {
-        if (instruction.opcode == Opcode.CONST_HIGH16 &&
-            (instruction as NarrowLiteralInstruction).narrowLiteral == TEN_SECONDS_FLOAT
-        ) {
-            scalesSeconds = true
-        }
-        if (instruction.opcode == Opcode.CONST_16 &&
-            (instruction as NarrowLiteralInstruction).narrowLiteral == THOUSAND
-        ) {
-            convertsMillis = true
-        }
-        if (instruction.opcode == Opcode.MUL_FLOAT) multiplies = true
-    }
-    return scalesSeconds && convertsMillis && multiplies
-}
-
-/**
- * The ripple composable: it stringifies the tap count times ten to show the jump size over the
- * video. Anchored on that multiply together with String.valueOf, which no other overlay does.
- */
-private fun Method.isSkipLabel(): Boolean {
-    var scalesByTen = false
+    var readsDirection = false
+    var scalesTapsByTen = false
     var makesText = false
-    implementation?.instructions?.forEach { instruction ->
-        if (instruction.opcode == Opcode.MUL_INT_LIT8 &&
-            (instruction as NarrowLiteralInstruction).narrowLiteral == TEN_SECONDS
-        ) {
-            scalesByTen = true
+
+    for (instruction in instructions) {
+        val reference = (instruction as? ReferenceInstruction)?.reference
+        if (reference is FieldReference && reference.definingClass == SKIP_DIRECTION) {
+            readsDirection = true
+            continue
         }
-        val reference = (instruction as? ReferenceInstruction)?.reference as? MethodReference
-        if (reference != null &&
+        if (reference is MethodReference &&
             reference.definingClass == "Ljava/lang/String;" &&
             reference.name == "valueOf" &&
             reference.returnType == "Ljava/lang/String;"
         ) {
             makesText = true
+            continue
+        }
+        when (instruction.opcode) {
+            Opcode.CONST_HIGH16 -> {
+                if ((instruction as NarrowLiteralInstruction).narrowLiteral == TEN_SECONDS_FLOAT) {
+                    scalesSeconds = true
+                }
+            }
+            Opcode.CONST_16 -> {
+                if ((instruction as NarrowLiteralInstruction).narrowLiteral == THOUSAND) {
+                    convertsMillis = true
+                }
+            }
+            Opcode.MUL_FLOAT -> multiplies = true
+            Opcode.MUL_INT_LIT8 -> {
+                if ((instruction as NarrowLiteralInstruction).narrowLiteral == TEN_SECONDS) {
+                    scalesTapsByTen = true
+                }
+            }
+            else -> Unit
         }
     }
-    return scalesByTen && makesText
-}
 
-/**
- * The skip event and its indicator: it scales the tap count by ten and reports the direction.
- * Anchored on the SkipDirection enum, which is a named proto type and survives every release.
- */
-private fun Method.isSkipIndicator(): Boolean {
-    if (returnType != "Ljava/lang/Object;") return false
-    val instructions = implementation?.instructions ?: return false
-    var readsDirection = false
-    var scalesByTen = false
-    for (instruction in instructions) {
-        val reference = (instruction as? ReferenceInstruction)?.reference
-        if (reference is FieldReference && reference.definingClass == SKIP_DIRECTION) {
-            readsDirection = true
-        }
-        if (instruction.opcode == Opcode.MUL_INT_LIT8 &&
-            (instruction as NarrowLiteralInstruction).narrowLiteral == TEN_SECONDS
-        ) {
-            scalesByTen = true
-        }
+    return when {
+        seekShape && scalesSeconds && convertsMillis && multiplies -> SkipHook.SEEK
+        returnsObject && readsDirection && scalesTapsByTen -> SkipHook.INDICATOR
+        labelShape && scalesTapsByTen && makesText -> SkipHook.LABEL
+        else -> SkipHook.NONE
     }
-    return readsDirection && scalesByTen
 }
