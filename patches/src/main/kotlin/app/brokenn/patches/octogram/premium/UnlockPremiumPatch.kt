@@ -1,15 +1,13 @@
 package app.brokenn.patches.octogram.premium
 
 import app.brokenn.patches.octogram.shared.Constants.COMPATIBILITY_OCTOGRAM
+import app.brokenn.patches.octogram.shared.readsBooleanNamed
 import app.brokenn.patches.shared.classStrings
 import app.brokenn.patches.shared.isStatic
-import app.brokenn.patches.shared.readsField
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.iface.ClassDef
-
-private const val PREMIUM_FIELD = "Lorg/telegram/tgnet/TLRPC\$User;->premium:Z"
 
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
@@ -19,11 +17,14 @@ val unlockPremiumPatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_OCTOGRAM)
 
     execute {
+        // Anchored on the proto field name, because OctoGram renames TLRPC$User on every release.
         val premiumGetters = mutableListOf<Pair<ClassDef, String>>()
         classDefForEach { c ->
             if ("registeredForPush" in c.classStrings()) {
                 c.methods.forEach { m ->
-                    if (!m.isStatic() && m.returnType == "Z" && m.parameters.isEmpty() && m.readsField(PREMIUM_FIELD)) {
+                    if (!m.isStatic() && m.returnType == "Z" && m.parameters.isEmpty() &&
+                        m.readsBooleanNamed("premium")
+                    ) {
                         premiumGetters.add(c to m.name)
                     }
                 }
@@ -40,6 +41,6 @@ val unlockPremiumPatch = bytecodePatch(
                 patched++
             }
         }
-        if (patched < 1) throw PatchException("UserConfig.isPremium not found")
+        if (patched < 1) throw PatchException("Premium getter not found in the user config class")
     }
 }

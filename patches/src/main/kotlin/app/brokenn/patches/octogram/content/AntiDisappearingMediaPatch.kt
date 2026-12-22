@@ -1,10 +1,10 @@
 package app.brokenn.patches.octogram.content
 
 import app.brokenn.patches.octogram.shared.Constants.COMPATIBILITY_OCTOGRAM
-import app.brokenn.patches.shared.constructsType
-import app.brokenn.patches.shared.isStatic
 import app.brokenn.patches.octogram.shared.startsWithInstanceOf
 import app.brokenn.patches.octogram.shared.startsWithMessageOwnerSecretCheck
+import app.brokenn.patches.shared.constructsType
+import app.brokenn.patches.shared.isStatic
 import app.brokenn.patches.shared.stringConstants
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
@@ -16,7 +16,6 @@ import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
 
 private const val TL_SECRET = "Lorg/telegram/tgnet/TLRPC\$TL_message_secret;"
 private const val PAID_MEDIA = "Lorg/telegram/tgnet/TLRPC\$TL_messageMediaPaidMedia;"
-private const val MSG_PARAM = "Lorg/telegram/tgnet/TLRPC\$Message;"
 
 private fun Method.hasWideLiteral(value: Long) =
     implementation?.instructions?.any { (it as? WideLiteralInstruction)?.wideLiteral == value } == true
@@ -45,13 +44,21 @@ val antiDisappearingMediaPatch = bytecodePatch(
             throw PatchException("MessageObject class not found")
         }
 
+        // The Message model is renamed on every release, so read it from the messageOwner field type.
+        var messageType: String? = null
+        classDefForEach { c ->
+            if (messageType == null) {
+                messageType = c.fields.firstOrNull { it.name == "messageOwner" }?.type
+            }
+        }
+        val message = messageType ?: throw PatchException("messageOwner field not found")
+
         var patched = 0
         for (c in messageObjectClasses) {
             mutableClassDefBy(c).methods.forEach { m ->
                 if (m.returnType != "Z") return@forEach
 
                 if (!m.isStatic() && m.parameters.isEmpty() && m.startsWithMessageOwnerSecretCheck()) {
-
                     m.addInstructions(0, """
                         const/4 v0, 0x0
                         return v0
@@ -63,19 +70,17 @@ val antiDisappearingMediaPatch = bytecodePatch(
                         return v0
                     """)
                     patched++
-                } else if (m.isStatic() && m.parameters.toList() == listOf(MSG_PARAM) &&
+                } else if (m.isStatic() && m.parameters.toList() == listOf(message) &&
                     m.startsWithInstanceOf(TL_SECRET)
                 ) {
-
                     m.addInstructions(0, """
                         const/4 v0, 0x0
                         return v0
                     """)
                     patched++
-                } else if (m.isStatic() && m.parameters.toList() == listOf(MSG_PARAM) &&
+                } else if (m.isStatic() && m.parameters.toList() == listOf(message) &&
                     m.constructsType(PAID_MEDIA)
                 ) {
-
                     m.addInstructions(0, """
                         const/4 v0, 0x0
                         return v0
@@ -85,7 +90,7 @@ val antiDisappearingMediaPatch = bytecodePatch(
             }
         }
         if (patched < 4) {
-            throw PatchException("Expected at least 4 media-check methods, patched $patched")
+            throw PatchException("Expected at least 4 media checks, patched $patched")
         }
     }
 }
