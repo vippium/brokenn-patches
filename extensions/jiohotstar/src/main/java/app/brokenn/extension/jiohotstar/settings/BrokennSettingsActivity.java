@@ -314,7 +314,6 @@ public class BrokennSettingsActivity extends Activity {
         final int[] values = { BrokennPrefs.skipInitial(), BrokennPrefs.skipIncrement() };
         final TextView[] valueViews = new TextView[2];
         final SeekBar[] bars = new SeekBar[2];
-        final TextView preview = text("", 13, FG, false);
 
         final Runnable refresh = new Runnable() {
             @Override
@@ -323,30 +322,12 @@ public class BrokennSettingsActivity extends Activity {
                     if (valueViews[i] != null) valueViews[i].setText(values[i] + "s");
                     if (bars[i] != null) bars[i].setProgress(values[i] - 1);
                 }
-                preview.setText("1st " + values[0] + "s     2nd " + (values[0] + values[1])
-                    + "s     3rd " + (values[0] + 2 * values[1]) + "s");
             }
         };
 
         addSkipSlider(box, "First tap", "double tap once", 0, values, valueViews, bars, refresh);
         addSkipSlider(box, "Each extra tap", "while the ripple is still showing", 1,
             values, valueViews, bars, refresh);
-
-        LinearLayout previewCard = new LinearLayout(this);
-        previewCard.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable previewBg = new GradientDrawable();
-        previewBg.setColor(0xFF0F0F14);
-        previewBg.setCornerRadius(dp(14));
-        previewBg.setStroke(dp(1), SURFACE_STROKE);
-        previewCard.setBackground(previewBg);
-        previewCard.setPadding(dp(14), dp(12), dp(14), dp(12));
-        previewCard.addView(text("WHAT YOU GET", 10.5f, SUBTLE, true));
-        preview.setPadding(0, dp(6), 0, 0);
-        previewCard.addView(preview);
-        LinearLayout.LayoutParams previewParams = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        previewParams.topMargin = dp(14);
-        box.addView(previewCard, previewParams);
 
         LinearLayout buttons = new LinearLayout(this);
         buttons.setOrientation(LinearLayout.HORIZONTAL);
