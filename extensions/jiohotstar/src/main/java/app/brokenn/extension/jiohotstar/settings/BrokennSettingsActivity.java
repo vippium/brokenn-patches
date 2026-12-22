@@ -18,7 +18,6 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.SeekBar;
 import android.widget.TextView;
 
 // Hidden settings screen, built in code (no resources); rows persist to "brokenn_prefs".
@@ -313,21 +312,21 @@ public class BrokennSettingsActivity extends Activity {
 
         final int[] values = { BrokennPrefs.skipInitial(), BrokennPrefs.skipIncrement() };
         final TextView[] valueViews = new TextView[2];
-        final SeekBar[] bars = new SeekBar[2];
+        final SkipSliderView[] sliders = new SkipSliderView[2];
 
         final Runnable refresh = new Runnable() {
             @Override
             public void run() {
                 for (int i = 0; i < 2; i++) {
                     if (valueViews[i] != null) valueViews[i].setText(values[i] + "s");
-                    if (bars[i] != null) bars[i].setProgress(values[i] - 1);
+                    if (sliders[i] != null) sliders[i].setValue(values[i]);
                 }
             }
         };
 
-        addSkipSlider(box, "First tap", "double tap once", 0, values, valueViews, bars, refresh);
+        addSkipSlider(box, "First tap", "double tap once", 0, values, valueViews, sliders, refresh);
         addSkipSlider(box, "Each extra tap", "while the ripple is still showing", 1,
-            values, valueViews, bars, refresh);
+            values, valueViews, sliders, refresh);
 
         LinearLayout buttons = new LinearLayout(this);
         buttons.setOrientation(LinearLayout.HORIZONTAL);
@@ -394,7 +393,7 @@ public class BrokennSettingsActivity extends Activity {
     /** A labelled slider with one second steppers on either side, so both hands work. */
     private void addSkipSlider(LinearLayout parent, String label, String hint, final int index,
                                final int[] values, final TextView[] valueViews,
-                               final SeekBar[] bars, final Runnable refresh) {
+                               final SkipSliderView[] sliders, final Runnable refresh) {
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
@@ -420,24 +419,18 @@ public class BrokennSettingsActivity extends Activity {
 
         TextView minus = stepButton("\u2212");
         TextView plus = stepButton("+");
-        SeekBar bar = new SeekBar(this);
-        bar.setMax(59);
-        bars[index] = bar;
-        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                values[index] = progress + 1;
-                if (fromUser) refresh.run();
-            }
 
+        SkipSliderView slider = new SkipSliderView(this);
+        slider.setValue(values[index]);
+        sliders[index] = slider;
+        slider.setOnChange(new SkipSliderView.OnChange() {
             @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
+            public void onChange(int value) {
+                values[index] = value;
+                refresh.run();
             }
         });
+
         minus.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -454,7 +447,7 @@ public class BrokennSettingsActivity extends Activity {
         });
 
         control.addView(minus);
-        control.addView(bar, new LinearLayout.LayoutParams(
+        control.addView(slider, new LinearLayout.LayoutParams(
             0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         control.addView(plus);
         parent.addView(control);
