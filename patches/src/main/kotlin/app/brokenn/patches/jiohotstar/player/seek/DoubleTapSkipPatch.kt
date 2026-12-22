@@ -11,6 +11,7 @@ import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -43,11 +44,26 @@ val doubleTapSkipPatch = bytecodePatch(
         val overlays = mutableListOf<MutableMethod>()
         val labels = mutableListOf<MutableMethod>()
         classDefForEach { candidate ->
-            for (method in mutableClassDefBy(candidate).methods) {
-                when (method.skipHook()) {
-                    SkipHook.SEEK -> seekers += method
-                    SkipHook.INDICATOR -> overlays += method
-                    SkipHook.LABEL -> labels += method
+            // Classify against the immutable definition: wrapping every class in a mutable proxy
+            // marks the whole dex dirty and turns patching into a full rewrite.
+            val hits = candidate.methods.mapNotNull { method ->
+                val kind = method.skipHook()
+                if (kind == SkipHook.NONE) null else method to kind
+            }
+            if (hits.isEmpty()) return@classDefForEach
+
+            val mutable = mutableClassDefBy(candidate.type)
+            for ((original, kind) in hits) {
+                val target = mutable.methods.firstOrNull { method ->
+                    method.name == original.name &&
+                        method.returnType == original.returnType &&
+                        method.parameterTypes.map { it.toString() } ==
+                        original.parameterTypes.map { it.toString() }
+                } ?: continue
+                when (kind) {
+                    SkipHook.SEEK -> seekers += target
+                    SkipHook.INDICATOR -> overlays += target
+                    SkipHook.LABEL -> labels += target
                     SkipHook.NONE -> Unit
                 }
             }
