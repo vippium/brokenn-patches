@@ -27,7 +27,7 @@
 ## <img src="https://cdn.simpleicons.org/android" height="20" /> Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.8.0-dev.1](https://github.com/vippium/brokenn-patches/releases/tag/v1.8.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;74 patches total
+> **[v1.8.0-dev.1](https://github.com/vippium/brokenn-patches/releases/tag/v1.8.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`feat/custom-playback-speed`&nbsp;&nbsp;•&nbsp;&nbsp;74 patches total
 <details open>
 <summary>📦 AdGuard Mini&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
@@ -150,39 +150,23 @@
 </details>
 
 <details open>
-<summary>📦 HiTV&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
-<br>
-
-**Package name:** `com.captha.didymoi`
-
-**🎯 Supported versions:**
-
-| 2.1.1 |
-| :---: |
-
-| Patch | Description |
-|:----------|:----------------:|
-| [Hide VIP upsells](#hide-vip-upsells) | Hides the VIP pills on the home header and in the video player. |  |
-| [Remove ads](#remove-ads) | Removes the splash, interstitial, banner and rewarded video ads. |  |
-
-</details>
-
-<details open>
-<summary>📦 JioHotstar&nbsp;&nbsp;•&nbsp;&nbsp;18 patches</summary>
+<summary>📦 JioHotstar&nbsp;&nbsp;•&nbsp;&nbsp;20 patches</summary>
 <br>
 
 **Package name:** `in.startv.hotstar`
 
 **🎯 Supported versions:**
 
-| 26.11.23.1 |
+| 26.12.07.1 |
 | :---: |
 
 | Patch | Description |
 |:----------|:----------------:|
 | [Add Brokenn settings](#add-brokenn-settings) | Adds a hidden settings page, opened by double-tapping the Profile tab button. |  |
 | [Bypass signature check](#bypass-signature-check) | Bypasses app signature verification to allow API access. |  |
+| [Custom playback speed](#custom-playback-speed) | Chooses which speeds the player's speed menu offers. |  |
 | [Customize navigation bar](#customize-navigation-bar) | Hides and reorders buttons in the bottom navigation bar. |  |
+| [Double tap skip](#double-tap-skip) | Sets how far a double tap skips and how much each extra tap adds. |  |
 | [Enable all codecs](#enable-all-codecs) | Unlocks H.265, VP9, AV1 and 4K playback on capable devices. |  |
 | [Enable screen mirroring](#enable-screen-mirroring) | Allows playback while screen mirroring or HDMI is connected. |  |
 | [Enable screenshots](#enable-screenshots) | Allows screenshots and screen recording, including during playback. Will not work on DRM-protected content (Widevine L1). |  |
@@ -209,7 +193,7 @@
 
 **🎯 Supported versions:**
 
-| 26.11.09.3 |
+| 26.12.07.0 |
 | :---: |
 | Android TV build |
 
