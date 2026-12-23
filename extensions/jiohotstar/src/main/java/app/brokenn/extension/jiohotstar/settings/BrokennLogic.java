@@ -34,10 +34,11 @@ public final class BrokennLogic {
             String text = part.trim().replace("x", "").replace("X", "").trim();
             if (text.length() == 0) continue;
             try {
-                float value = Float.parseFloat(text);
-                if (value >= SPEED_MIN && value <= SPEED_MAX && !values.contains(value)) {
-                    values.add(value);
-                }
+                float parsed = Float.parseFloat(text);
+                if (Float.isNaN(parsed) || Float.isInfinite(parsed)) continue;
+                // Out-of-range input is clamped to the nearest bound rather than dropped.
+                float value = Math.min(SPEED_MAX, Math.max(SPEED_MIN, parsed));
+                if (!values.contains(value)) values.add(value);
             } catch (Throwable ignored) {
                 // A line that is not a number is simply skipped.
             }
@@ -54,6 +55,14 @@ public final class BrokennLogic {
             text.append(number(speed));
         }
         return text.toString();
+    }
+
+    /**
+     * Round-trip safe form for storage: Float.toString keeps 1.0004 and 1.00049 distinct, which
+     * the rounded display form below would collapse into the same value.
+     */
+    public static String serialize(float value) {
+        return Float.toString(value);
     }
 
     /** 1.0 -> "1", 0.5 -> "0.5", 1.125 -> "1.125" */

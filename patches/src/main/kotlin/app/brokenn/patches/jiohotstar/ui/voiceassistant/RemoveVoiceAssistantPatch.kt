@@ -21,6 +21,7 @@ import app.brokenn.patches.jiohotstar.shared.Constants.ILLUSTRATION_PILL_WIDGET
 import app.brokenn.patches.jiohotstar.shared.Constants.BROKENN_PREFS_CLASS
 import app.brokenn.patches.jiohotstar.shared.Constants.LOTTIE
 import app.brokenn.patches.shared.instrs
+import app.brokenn.patches.jiohotstar.misc.settings.openBrokennSettingsPatch
 import app.brokenn.patches.shared.instructionIndices
 import app.brokenn.patches.shared.referenceText
 
@@ -30,6 +31,9 @@ val removeVoiceAssistantPatch = bytecodePatch(
     description = "Strips out the integrated ChatGPT AI module entirely."
 ) {
     compatibleWith(COMPATIBILITY_JIOHOTSTAR)
+
+    // The pill filter calls into BrokennPrefs, which ships with the settings extension.
+    dependsOn(openBrokennSettingsPatch)
 
     execute {
         VoiceSearchEnabledFingerprint.method.addInstructions(0, """

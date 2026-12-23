@@ -194,7 +194,11 @@ public class BrokennSettingsActivity extends Activity {
 
     private void buildMain() {
         BrokennStatus.load();
-        boolean showPlayer = BrokennStatus.hidePlayerButtons;
+        // The playback tweaks live on the player page too, so it cannot be gated on the button
+        // patch alone or the speed and skip editors become unreachable.
+        boolean showPlayer = BrokennStatus.hidePlayerButtons
+            || BrokennStatus.customSpeed
+            || BrokennStatus.doubleTapSkip;
         boolean showWatch = BrokennStatus.hideWatchPageElements;
 
         if (showPlayer || showWatch) {
