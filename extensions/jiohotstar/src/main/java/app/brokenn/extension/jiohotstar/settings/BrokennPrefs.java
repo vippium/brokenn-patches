@@ -326,7 +326,7 @@ public final class BrokennPrefs {
         StringBuilder csv = new StringBuilder();
         for (Float speed : speeds) {
             if (csv.length() > 0) csv.append(',');
-            csv.append(number(speed));
+            csv.append(BrokennLogic.serialize(speed));
         }
         SharedPreferences p = prefs();
         if (p != null) p.edit().putString(SPEED_KEY, csv.toString()).apply();
@@ -393,7 +393,7 @@ public final class BrokennPrefs {
             StringBuilder csv = new StringBuilder();
             for (Float value : values) {
                 if (csv.length() > 0) csv.append(',');
-                csv.append(number(value));
+                csv.append(BrokennLogic.serialize(value));
             }
             SharedPreferences p = prefs();
             if (p != null && !csv.toString().equals(p.getString(SPEED_DEFAULTS_KEY, ""))) {

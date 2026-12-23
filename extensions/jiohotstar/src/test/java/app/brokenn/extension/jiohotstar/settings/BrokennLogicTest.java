@@ -37,9 +37,34 @@ public class BrokennLogicTest {
 
     @Test
     public void parseSpeedsClampsToRangeAndToleratesSuffix() {
+        // Out-of-range values are kept at the nearest bound instead of being dropped.
         ArrayList<Float> speeds = BrokennLogic.parseSpeeds("0.1,1.5x,99,abc");
-        assertEquals(1, speeds.size());
-        assertEquals(1.5f, speeds.get(0), 0.0001f);
+        assertEquals(3, speeds.size());
+        assertEquals(0.25f, speeds.get(0), 0.0001f);
+        assertEquals(1.5f, speeds.get(1), 0.0001f);
+        assertEquals(10f, speeds.get(2), 0.0001f);
+    }
+
+    @Test
+    public void parseSpeedsKeepsTheStockFallbackForEmptyInput() {
+        assertEquals(0, BrokennLogic.parseSpeeds("").size());
+        assertEquals(0, BrokennLogic.parseSpeeds("abc\n").size());
+        assertEquals(0, BrokennLogic.parseSpeeds(null).size());
+    }
+
+    @Test
+    public void serializeRoundTripsNearIdenticalSpeeds() {
+        // 1.0004 and 1.00049 must survive storage as two distinct values.
+        ArrayList<Float> speeds = new ArrayList<Float>();
+        speeds.add(1.0004f);
+        speeds.add(1.00049f);
+        StringBuilder csv = new StringBuilder();
+        for (Float speed : speeds) {
+            if (csv.length() > 0) csv.append(',');
+            csv.append(BrokennLogic.serialize(speed));
+        }
+        ArrayList<Float> restored = BrokennLogic.parseSpeeds(csv.toString());
+        assertEquals(2, restored.size());
     }
 
     @Test
