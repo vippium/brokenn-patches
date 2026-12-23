@@ -36,13 +36,6 @@ body:
       description: List the ads, prompts or premium limits you want removed, one per line.
     validations:
       required: true
-  - type: textarea
-    id: reasons
-    attributes:
-      label: Why this app?
-      description: What makes it worth supporting over the apps that are already covered?
-    validations:
-      required: true
   - type: checkboxes
     id: acknowledgements
     attributes:

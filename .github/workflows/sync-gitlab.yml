@@ -6,14 +6,18 @@ on:
     tags: [ '*' ]      # Triggers on every tag creation or update
   delete:              # Triggers whenever any branch or tag is deleted on GitHub
 
+permissions:
+  contents: read
+
 jobs:
   mirror:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout full repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
           ref: ${{ github.event.repository.default_branch }}
 
       - name: Fetch all remote refs
@@ -25,6 +29,12 @@ jobs:
           GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
           GITLAB_URL: ${{ secrets.GITLAB_URL }}
         run: |
-          AUTH_URL=$(echo "$GITLAB_URL" | sed "s|https://|https://oauth2:${GITLAB_TOKEN}@|")
-          git remote add gitlab "$AUTH_URL"
-          git push gitlab --prune "+refs/heads/*:refs/heads/*" "+refs/tags/*:refs/tags/*"
+          if [[ "$GITLAB_URL" != https://* || -z "$GITLAB_TOKEN" ]]; then
+            echo "::error::The GitLab mirror requires an HTTPS URL and a token."
+            exit 1
+          fi
+          auth_header="Authorization: Basic $(printf 'oauth2:%s' "$GITLAB_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth_header"
+          export GITLAB_AUTH_HEADER="$auth_header"
+          git --config-env=http.extraHeader=GITLAB_AUTH_HEADER -c http.followRedirects=false \
+            push "$GITLAB_URL" --prune "+refs/heads/*:refs/heads/*" "+refs/tags/*:refs/tags/*"

@@ -3,6 +3,7 @@ package app.brokenn.patches.jiohotstartv.ad
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.util.returnEarly
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.brokenn.patches.shared.firstInstructionIndex
 import app.brokenn.patches.shared.nextInstructionIndex
@@ -20,7 +21,17 @@ val removeAdsPatch = bytecodePatch(
 
     execute {
 
-        AdMetadataConstructorFingerprint.method.addInstructions(0, """
+        // The constructor layout is assumed by the registers below, so confirm it first.
+        val adMetadata = AdMetadataConstructorFingerprint.method
+        val adParams = adMetadata.parameterTypes.map { it.toString() }
+        require(adParams.size >= 6) { "Remove ads: unexpected ad metadata signature $adParams" }
+        require(adParams.take(5).all { it == "Z" }) {
+            "Remove ads: ad metadata flags are not five booleans $adParams"
+        }
+        require(adParams[5] == "Ljava/lang/String;") {
+            "Remove ads: ad metadata first string is not the tag $adParams"
+        }
+        adMetadata.addInstructions(0, """
             const/4 p1, 0x1
             const/4 p2, 0x1
             const/4 p3, 0x0
@@ -48,22 +59,25 @@ val removeAdsPatch = bytecodePatch(
             return-object v0
         """)
 
-        val cuePoints = AdCuePointsConverterFingerprint.matchOrNull()?.method ?: return@execute
+        val cuePoints = AdCuePointsConverterFingerprint.matchOrNull()?.method
+            ?: throw PatchException("Remove ads: cue point converter not found")
         val fetchIndex = cuePoints.firstInstructionIndex {
             it.referenceText() == CUE_POINTS_GETTER
         }
-        if (fetchIndex >= 0) {
-            val resultIndex = cuePoints.nextInstructionIndex(fetchIndex, 2) {
-                it.opcode == Opcode.MOVE_RESULT_OBJECT
-            }
-            if (resultIndex >= 0) {
-                val listRegister = cuePoints.getInstruction<OneRegisterInstruction>(resultIndex).registerA
-                cuePoints.addInstructions(resultIndex + 1, """
-                    invoke-static {}, Ljava/util/Collections;->emptyList()Ljava/util/List;
-                    move-result-object v$listRegister
-                """)
-            }
+        require(fetchIndex >= 0) {
+            "Remove ads: cue point fetch not found in ${cuePoints.definingClass}"
         }
+        val resultIndex = cuePoints.nextInstructionIndex(fetchIndex, 2) {
+            it.opcode == Opcode.MOVE_RESULT_OBJECT
+        }
+        require(resultIndex >= 0) {
+            "Remove ads: cue point result register not found in ${cuePoints.definingClass}"
+        }
+        val listRegister = cuePoints.getInstruction<OneRegisterInstruction>(resultIndex).registerA
+        cuePoints.addInstructions(resultIndex + 1, """
+            invoke-static {}, Ljava/util/Collections;->emptyList()Ljava/util/List;
+            move-result-object v$listRegister
+        """)
     }
 }
 

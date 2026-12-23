@@ -11,7 +11,7 @@ object Constants {
         apkFileType = ApkFileType.APKM,
         appIconColor = 0x1A237E,
         targets = listOf(
-            AppTarget(version = "26.11.23.1")
+            AppTarget(version = "26.12.07.1"),
         )
     )
 
@@ -34,5 +34,10 @@ object Constants {
 
     fun prefsStringCall(method: String, argReg: String, resultReg: String) =
         "invoke-static {v$argReg}, $BROKENN_PREFS_CLASS->$method(Ljava/lang/String;)Z\n" +
+            "move-result v$resultReg\n"
+
+    fun prefsStringPairCall(method: String, firstReg: String, secondReg: String, resultReg: String) =
+        "invoke-static {v$firstReg, v$secondReg}, " +
+            "$BROKENN_PREFS_CLASS->$method(Ljava/lang/String;Ljava/lang/String;)Z\n" +
             "move-result v$resultReg\n"
 }

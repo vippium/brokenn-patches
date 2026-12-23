@@ -1,23 +1,26 @@
 package app.brokenn.patches.jiohotstar.ads
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.string
 import com.android.tools.smali.dexlib2.AccessFlags
 
 internal object AdMetadataConstructorFingerprint : Fingerprint(
     returnType = "V",
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.CONSTRUCTOR),
-    parameters = listOf("Z", "Z", "Z", "Z", "Z", "Ljava/lang/String;", "Ljava/util/List;"),
     filters = listOf(
         string("ssaiTag"),
         string("perPodPositions")
     )
 )
 
+// Anchored on the class plus the PlaybackParams read it makes, not on the obfuscated method name.
 internal object WatchLiveAdsInitFingerprint : Fingerprint(
     definingClass = "Lcom/hotstar/ads/watch/WatchLiveAdsViewModel;",
-    name = "b",
     returnType = "V",
+    filters = listOf(
+        methodCall(definingClass = "Lcom/hotstar/player/models/media/PlaybackParams;", name = "getPlaybackTags")
+    ),
 )
 
 internal object DisplayAdComposableFingerprint : Fingerprint(

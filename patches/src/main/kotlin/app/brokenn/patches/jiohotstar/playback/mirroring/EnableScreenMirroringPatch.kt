@@ -12,7 +12,10 @@ val enableScreenMirroringPatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_JIOHOTSTAR)
 
     execute {
-        MultipleDisplayCheckFingerprint.method.addInstructions(0, """
+        val method = MultipleDisplayCheckFingerprint.method
+        require(method.returnType == "V") { "Enable screen mirroring: display check no longer returns void" }
+
+        method.addInstructions(0, """
             return-void
         """)
     }

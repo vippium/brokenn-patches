@@ -27,9 +27,10 @@ jobs:
             pattern: '(id\("[a-z]+\.morphe\.patches"\) version ")[^"]+(")'
     steps:
       - name: Checkout dev
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: dev
+          persist-credentials: false
 
       - name: Find current and latest stable version
         id: version
@@ -63,8 +64,12 @@ jobs:
       - name: Skip if a branch for this version already exists
         id: exists
         if: steps.version.outputs.update == 'true'
+        env:
+          NAME: ${{ matrix.name }}
+          LATEST: ${{ steps.version.outputs.latest }}
         run: |
-          if git ls-remote --exit-code --heads origin "bot/${{ matrix.name }}-${{ steps.version.outputs.latest }}" >/dev/null 2>&1; then
+          MATCH=$(git ls-remote --heads origin "bot/$NAME-$LATEST")
+          if [ -n "$MATCH" ]; then
             echo "found=true" >> "$GITHUB_OUTPUT"
           else
             echo "found=false" >> "$GITHUB_OUTPUT"
@@ -82,7 +87,7 @@ jobs:
 
       - name: Setup Java
         if: steps.version.outputs.update == 'true' && steps.exists.outputs.found == 'false'
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: "21"
@@ -113,6 +118,7 @@ jobs:
           git checkout -b "$BRANCH"
           git add "$FILE"
           git commit -m "chore: update $NAME to $LATEST"
+          gh auth setup-git --hostname github.com
           git push origin "$BRANCH"
 
           if [ "$BUILD_OUTCOME" = "success" ]; then
@@ -140,9 +146,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout dev
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: dev
+          persist-credentials: false
 
       - name: Find current pin and latest bundle commit
         id: version
@@ -151,8 +158,8 @@ jobs:
           LATEST=$(git ls-remote https://github.com/MorpheApp/changelog.git bundle | cut -f1)
 
           echo "Current: $CURRENT | Latest bundle commit: $LATEST"
-          if [ -z "$CURRENT" ] || [ -z "$LATEST" ]; then
-            echo "::error::Could not read the current pin or latest bundle commit"
+          if [[ ! "$CURRENT" =~ ^[0-9a-f]{40}$ || ! "$LATEST" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Expected a full commit SHA for both changelog pins"
             exit 1
           fi
 
@@ -168,8 +175,11 @@ jobs:
       - name: Skip if a branch for this commit already exists
         id: exists
         if: steps.version.outputs.update == 'true'
+        env:
+          SHORT: ${{ steps.version.outputs.short }}
         run: |
-          if git ls-remote --exit-code --heads origin "bot/morphe-changelog-${{ steps.version.outputs.short }}" >/dev/null 2>&1; then
+          MATCH=$(git ls-remote --heads origin "bot/morphe-changelog-$SHORT")
+          if [ -n "$MATCH" ]; then
             echo "found=true" >> "$GITHUB_OUTPUT"
           else
             echo "found=false" >> "$GITHUB_OUTPUT"
@@ -181,15 +191,15 @@ jobs:
           LATEST: ${{ steps.version.outputs.latest }}
         run: |
           sed -i "s|changelog.git#.*\"|changelog.git#$LATEST\"|" package.json
-          git diff
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          git diff -- package.json package-lock.json
 
-      # npm install is the meaningful check here: the changelog package is consumed
-      # by semantic-release at release time, not by the Gradle build.
+      # The release job installs from the lockfile, so verify the same install here.
       - name: Verify dependencies resolve
         id: build
         if: steps.version.outputs.update == 'true' && steps.exists.outputs.found == 'false'
         continue-on-error: true
-        run: npm install --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Commit, push and open PR
         if: steps.version.outputs.update == 'true' && steps.exists.outputs.found == 'false'
@@ -204,8 +214,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH"
-          git add package.json
+          git add package.json package-lock.json
           git commit -m "chore: update morphe-changelog to $SHORT"
+          gh auth setup-git --hostname github.com
           git push origin "$BRANCH"
 
           if [ "$BUILD_OUTCOME" = "success" ]; then

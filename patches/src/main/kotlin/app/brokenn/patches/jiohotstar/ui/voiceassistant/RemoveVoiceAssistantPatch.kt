@@ -18,8 +18,10 @@ import app.brokenn.patches.jiohotstar.shared.Constants.ILLUSTRATION
 import app.brokenn.patches.jiohotstar.shared.Constants.ILLUSTRATION_PILL_DATA
 import app.brokenn.patches.jiohotstar.shared.Constants.ILLUSTRATION_PILL_SEGMENT
 import app.brokenn.patches.jiohotstar.shared.Constants.ILLUSTRATION_PILL_WIDGET
+import app.brokenn.patches.jiohotstar.shared.Constants.BROKENN_PREFS_CLASS
 import app.brokenn.patches.jiohotstar.shared.Constants.LOTTIE
 import app.brokenn.patches.shared.instrs
+import app.brokenn.patches.jiohotstar.misc.settings.openBrokennSettingsPatch
 import app.brokenn.patches.shared.instructionIndices
 import app.brokenn.patches.shared.referenceText
 
@@ -29,6 +31,9 @@ val removeVoiceAssistantPatch = bytecodePatch(
     description = "Strips out the integrated ChatGPT AI module entirely."
 ) {
     compatibleWith(COMPATIBILITY_JIOHOTSTAR)
+
+    // The pill filter calls into BrokennPrefs, which ships with the settings extension.
+    dependsOn(openBrokennSettingsPatch)
 
     execute {
         VoiceSearchEnabledFingerprint.method.addInstructions(0, """
@@ -103,14 +108,19 @@ val removeVoiceAssistantPatch = bytecodePatch(
             fingerprint.method.returnEarly()
         }
 
-        runCatching {
+        // Required: a stale anchor here used to be swallowed and left the pill untouched.
+        run {
             val parser = CvdSubNavParserFingerprint.method
             val impl = parser.instrs()
             val anchorIdx = CvdSubNavParserFingerprint.instructionMatches[1].index
             val pillReg = parser.getInstruction<OneRegisterInstruction>(anchorIdx - 1).registerA
+            // Match the pill converter by its signature; the class holding it is obfuscated per release.
             val b3Idx = (anchorIdx until impl.size).first { i ->
                 impl[i].opcode == Opcode.INVOKE_STATIC &&
-                    impl[i].referenceText()?.contains("LBd/b3;->a(") == true
+                    impl[i].referenceText()?.contains(
+                        "(Lcom/hotstar/ui/model/widget/IllustrationPillWidget;)" +
+                            "Lcom/hotstar/bff/models/widget/BffIllustrationPillWidget;"
+                    ) == true
             }
 
             val skipIdx = impl.indices.firstOrNull { i ->
@@ -122,7 +132,6 @@ val removeVoiceAssistantPatch = bytecodePatch(
 
             val itReg = parser.findFreeRegister(b3Idx)
             val tmpReg = parser.findFreeRegister(b3Idx, itReg)
-            val strReg = parser.findFreeRegister(b3Idx, itReg, tmpReg)
 
             val block = """
                 invoke-virtual {v$pillReg}, ${ILLUSTRATION_PILL_WIDGET}->getData()${ILLUSTRATION_PILL_DATA}
@@ -144,8 +153,7 @@ val removeVoiceAssistantPatch = bytecodePatch(
                 move-result-object v$tmpReg
                 invoke-virtual {v$tmpReg}, ${LOTTIE}->getName()Ljava/lang/String;
                 move-result-object v$tmpReg
-                const-string v$strReg, "cvd_ask"
-                invoke-virtual {v$tmpReg, v$strReg}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+                invoke-static {v$tmpReg}, $BROKENN_PREFS_CLASS->isAskPill(Ljava/lang/String;)Z
                 move-result v$tmpReg
                 if-eqz v$tmpReg, :seg_loop
                 const/4 v4, 0x0

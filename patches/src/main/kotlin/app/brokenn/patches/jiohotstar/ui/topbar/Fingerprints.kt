@@ -37,7 +37,8 @@ internal fun Method.isMenuTabSelector(): Boolean {
         when (instr.opcode) {
             Opcode.IGET_BOOLEAN -> {
                 val ref = (instr as? ReferenceInstruction)?.reference as? FieldReference
-                if (ref != null && ref.name == "e") {
+                // Match on the field type, not its obfuscated name, so R8 renames cannot break this.
+                if (ref != null && ref.type == "Z") {
                     if (ref.definingClass == "Lcom/hotstar/bff/models/widget/BffMenuWidgetTab;") tabFlagRead = true
                     if (ref.definingClass == "Lcom/hotstar/bff/models/widget/BffMenuItemWidgetData;") itemFlagRead = true
                 }
