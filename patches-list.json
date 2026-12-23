@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.8.0-dev.1",
+  "version": "1.8.0-dev.2",
   "patches": [
     {
       "name": "AMOLED theme",
@@ -99,7 +99,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "3.6.1 Beta 2",
+              "version": "3.6.3",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -126,7 +126,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "3.6.1 Beta 2",
+              "version": "3.6.3",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -234,7 +234,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "3.6.1 Beta 2",
+              "version": "3.6.3",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -971,7 +971,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "3.6.1 Beta 2",
+              "version": "3.6.3",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1295,7 +1295,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "3.6.1 Beta 2",
+              "version": "3.6.3",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1646,7 +1646,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "3.6.1 Beta 2",
+              "version": "3.6.3",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,

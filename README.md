@@ -27,7 +27,7 @@
 ## <img src="https://cdn.simpleicons.org/android" height="20" /> Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.8.0-dev.1](https://github.com/vippium/brokenn-patches/releases/tag/v1.8.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`feat/custom-playback-speed`&nbsp;&nbsp;•&nbsp;&nbsp;74 patches total
+> **[v1.8.0-dev.2](https://github.com/vippium/brokenn-patches/releases/tag/v1.8.0-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;74 patches total
 <details open>
 <summary>📦 AdGuard Mini&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
@@ -229,7 +229,7 @@
 
 **🎯 Supported versions:**
 
-| 3.6.1 Beta 2 |
+| 3.6.3 |
 | :---: |
 
 | Patch | Description |
