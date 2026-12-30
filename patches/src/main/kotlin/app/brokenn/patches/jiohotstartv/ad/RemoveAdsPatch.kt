@@ -31,6 +31,10 @@ val removeAdsPatch = bytecodePatch(
         require(adParams[5] == "Ljava/lang/String;") {
             "Remove ads: ad metadata first string is not the tag $adParams"
         }
+        // 26.12.21.3 added a second string (the user segment) before the pod list.
+        require(adParams.size == 8 && adParams[6] == "Ljava/lang/String;") {
+            "Remove ads: ad metadata second string is not the user segment $adParams"
+        }
         adMetadata.addInstructions(0, """
             const/4 p1, 0x1
             const/4 p2, 0x1
