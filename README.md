@@ -27,7 +27,7 @@
 ## <img src="https://cdn.simpleicons.org/android" height="20" /> Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.8.0-dev.2](https://github.com/vippium/brokenn-patches/releases/tag/v1.8.0-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;74 patches total
+> **[v1.8.0-dev.3](https://github.com/vippium/brokenn-patches/releases/tag/v1.8.0-dev.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;75 patches total
 <details open>
 <summary>📦 AdGuard Mini&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
@@ -157,7 +157,7 @@
 
 **🎯 Supported versions:**
 
-| 26.12.07.1 |
+| 26.12.21.1 |
 | :---: |
 
 | Patch | Description |
@@ -186,20 +186,21 @@
 </details>
 
 <details open>
-<summary>📺 JioHotstar TV (Android TV)&nbsp;&nbsp;•&nbsp;&nbsp;6 patches</summary>
+<summary>📺 JioHotstar TV (Android TV)&nbsp;&nbsp;•&nbsp;&nbsp;7 patches</summary>
 <br>
 
 **Package name:** `in.startv.hotstar`
 
 **🎯 Supported versions:**
 
-| 26.12.07.0 |
+| 26.12.21.3 |
 | :---: |
 | Android TV build |
 
 | Patch | Description |
 |:----------|:----------------:|
 | [Bypass signature check](#bypass-signature-check) | Bypasses app signature verification to allow API access. |  |
+| [Disable startup sound](#disable-startup-sound) | Silences the splash-screen sound played when the app starts. |  |
 | [Enable all codecs](#enable-all-codecs) | Unlocks H.265, VP9, AV1 and 4K playback on capable devices. |  |
 | [Force Dolby Vision](#force-dolby-vision) | Forces the Dolby Vision capability check to pass so DV streams are offered on capable displays. |  |
 | [Force HDR10](#force-hdr10) | Enables HDR10 and HDR10+ playback on compatible devices. |  |
