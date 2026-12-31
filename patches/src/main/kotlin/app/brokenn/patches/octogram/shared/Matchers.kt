@@ -21,3 +21,18 @@ fun Method.startsWithInstanceOf(type: String): Boolean {
     val first = (ins[0] as? ReferenceInstruction)?.reference as? TypeReference ?: return false
     return first.type == type
 }
+
+/**
+ * True when the method reads a field with this name, whatever class declares it.
+ *
+ * OctoGram ships R8 renamed TLRPC models (`TLRPC$User` became `Larf` and so on), so proto field
+ * names are the stable identifiers: they are part of the wire format and never obfuscated.
+ */
+fun Method.readsNamedField(name: String, type: String? = null): Boolean =
+    implementation?.instructions?.any { instruction ->
+        val reference = (instruction as? ReferenceInstruction)?.reference as? FieldReference
+        reference != null && reference.name == name && (type == null || reference.type == type)
+    } == true
+
+/** True when the method reads a boolean field with this name. */
+fun Method.readsBooleanNamed(name: String): Boolean = readsNamedField(name, "Z")

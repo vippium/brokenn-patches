@@ -1,13 +1,42 @@
-name: ⭐ Feature request - JioHotstar
-description: Request a new feature or patch for JioHotstar.
-title: "feat(JioHotstar): "
+name: ⭐ Feature request
+description: Request a new feature or patch.
+title: "feature(app_name): "
 labels: ["feature request"]
 body:
   - type: markdown
     attributes:
       value: |
         - Search open and closed issues first, and check the patch list in the README.
-        - Request one feature per issue. Keep the title prefix unchanged.
+        - Request one feature per issue. Replace `app_name` in the title with the app's name and keep the prefix.
+  - type: dropdown
+    id: app
+    attributes:
+      label: App name
+      description: The app the feature belongs to, as listed in the README.
+      options:
+        # apps:start
+        - AdGuard Mini
+        - Angry Birds Classic
+        - Automatic Tag Editor
+        - Bluetooth Audio Widget
+        - Chessis
+        - Cryptomator
+        - Google Messages
+        - JioHotstar
+        - JioHotstar TV
+        - NetWall
+        - OctoGram
+        - Office Reader
+        - Oto Music
+        - Oxford Dictionary of English
+        - PaperKnife Plus
+        - Picasso
+        - SD Maid 1 - System Cleaner
+        - Squid
+        - ZEE5
+        # apps:end
+    validations:
+      required: true
   - type: textarea
     id: feature
     attributes:

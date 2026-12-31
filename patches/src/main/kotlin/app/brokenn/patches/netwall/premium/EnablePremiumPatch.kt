@@ -4,6 +4,7 @@ import app.brokenn.patches.netwall.shared.COMPATIBILITY_NETWALL
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.removeInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction10x
@@ -77,20 +78,15 @@ val enablePremiumPatch = bytecodePatch(
 
         check(comparisons > 0) { "Enable Premium: no premium comparisons found" }
 
-        runCatching {
-            val rowClick = PremiumRowClickFingerprint.method
-            val instructions = rowClick.implementation!!.instructions.toList()
+        val rowClick = PremiumRowClickFingerprint.method
+        val instructions = rowClick.implementation!!.instructions.toList()
+        val branchIndex = instructions.indices.firstOrNull { index ->
+            instructions[index].opcode == Opcode.IF_GTZ &&
+                instructions.getOrNull(index - 1)?.opcode == Opcode.MOVE_RESULT
+        } ?: throw PatchException("Enable Premium: upsell sheet branch not found")
 
-            val branchIndex = instructions.indices.first { index ->
-                instructions[index].opcode == Opcode.IF_GTZ &&
-                    instructions.getOrNull(index - 1)?.opcode == Opcode.MOVE_RESULT
-            }
-
-            val stateRegister = (instructions[branchIndex] as OneRegisterInstruction).registerA
-            rowClick.addInstructions(branchIndex, "const/16 v$stateRegister, 0x1")
-        }.onFailure {
-            println("Enable Premium: upsell-sheet suppression skipped (${it.message})")
-        }
+        val stateRegister = (instructions[branchIndex] as OneRegisterInstruction).registerA
+        rowClick.addInstructions(branchIndex, "const/16 v$stateRegister, 0x1")
     }
 }
 

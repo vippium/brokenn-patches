@@ -20,14 +20,26 @@ val removeAdsPatch = bytecodePatch(
 
     execute {
 
-        AdMetadataConstructorFingerprint.method.addInstructions(0, """
-            const/4 p1, 0x1
-            const/4 p2, 0x1
-            const/4 p3, 0x0
-            const/4 p4, 0x0
-            const/4 p5, 0x0
-            const-string p6, ""
-        """)
+        // Signature gained a trailing String (userSegment) in later builds, so check the shape
+        // we rely on instead of pinning the whole parameter list.
+        val adMetadata = AdMetadataConstructorFingerprint.method
+        val adParams = adMetadata.parameterTypes.map { it.toString() }
+        require(adParams.size >= 6) { "Remove ads: unexpected ad metadata signature $adParams" }
+        require(adParams.take(5).all { it == "Z" }) {
+            "Remove ads: ad metadata flags are not five booleans $adParams"
+        }
+        require(adParams[5] == "Ljava/lang/String;") {
+            "Remove ads: ad metadata ssaiTag is not a String $adParams"
+        }
+        adMetadata.addInstructions(
+            0,
+            buildString {
+                listOf(1, 1, 0, 0, 0).forEachIndexed { index, value ->
+                    append("const/4 p${index + 1}, 0x$value\n")
+                }
+                append("const-string p6, \"\"\n")
+            }
+        )
 
         WatchLiveAdsInitFingerprint.method.returnEarly()
         DisplayAdComposableFingerprint.method.returnEarly()

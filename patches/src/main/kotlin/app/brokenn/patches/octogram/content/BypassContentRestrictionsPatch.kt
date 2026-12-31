@@ -1,7 +1,7 @@
 package app.brokenn.patches.octogram.content
 
 import app.brokenn.patches.octogram.shared.Constants.COMPATIBILITY_OCTOGRAM
-import app.brokenn.patches.shared.readsField
+import app.brokenn.patches.octogram.shared.readsBooleanNamed
 import app.brokenn.patches.shared.stringConstants
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
@@ -19,7 +19,6 @@ val bypassContentRestrictionsPatch = bytecodePatch(
         val platformCheckers = mutableListOf<ClassDef>()
         val noForwardCheckers = mutableListOf<ClassDef>()
         classDefForEach { c ->
-
             c.methods.forEach { m ->
                 val strings = m.stringConstants()
                 if (m.returnType == "Z" && m.parameters.toList() == listOf("Ljava/lang/String;") &&
@@ -29,18 +28,16 @@ val bypassContentRestrictionsPatch = bytecodePatch(
                 }
             }
 
+            // The chat model is renamed on every release, the noforwards proto field is not.
             if (c.methods.any {
-                    it.returnType == "Z" &&
-                        it.parameters.toList() == listOf("Lorg/telegram/tgnet/TLRPC\$Chat;") &&
-                        it.readsField("Lorg/telegram/tgnet/TLRPC\$Chat;->noforwards:Z")
+                    it.returnType == "Z" && it.parameters.size == 1 && it.readsBooleanNamed("noforwards")
                 }
             ) {
                 noForwardCheckers.add(c)
             }
         }
-        if (platformCheckers.isEmpty() || noForwardCheckers.isEmpty()) {
-            throw PatchException("restriction-check methods not found")
-        }
+        if (platformCheckers.isEmpty()) throw PatchException("platform restriction check not found")
+        if (noForwardCheckers.isEmpty()) throw PatchException("no-forward check not found")
 
         var patched = 0
         for (c in platformCheckers) {
@@ -48,7 +45,6 @@ val bypassContentRestrictionsPatch = bytecodePatch(
                 it.returnType == "Z" && it.parameters.toList() == listOf("Ljava/lang/String;") &&
                     setOf("all", "android", "android-all").all { s -> s in it.stringConstants() }
             }.forEach { m ->
-
                 m.addInstructions(0, """
                     const/4 v0, 0x0
                     return v0
@@ -58,9 +54,8 @@ val bypassContentRestrictionsPatch = bytecodePatch(
         }
         for (c in noForwardCheckers) {
             mutableClassDefBy(c).methods.filter {
-                it.returnType == "Z" &&
-                    it.parameters.toList() == listOf("Lorg/telegram/tgnet/TLRPC\$Chat;") &&
-                    it.readsField("Lorg/telegram/tgnet/TLRPC\$Chat;->noforwards:Z")
+                it.returnType == "Z" && it.parameters.size == 1 &&
+                    it.readsBooleanNamed("noforwards")
             }.forEach { m ->
                 m.addInstructions(0, """
                     const/4 v0, 0x0
@@ -70,7 +65,7 @@ val bypassContentRestrictionsPatch = bytecodePatch(
             }
         }
         if (patched < 2) {
-            throw PatchException("Expected 2 restriction methods, patched $patched")
+            throw PatchException("Expected the platform and no-forward checks, patched $patched")
         }
     }
 }

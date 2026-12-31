@@ -37,10 +37,20 @@ internal object OnViewCreatedFingerprint : Fingerprint(
     parameters = listOf("Landroid/view/View;", "Landroid/os/Bundle;"),
 )
 
+// The row builder's name is obfuscated, so anchor on its shape instead: the only method in
+// AboutFragment that builds an AboutRowBinding from these arguments.
 internal object RowBuilderFingerprint : Fingerprint(
     definingClass = ABOUT_FRAGMENT,
-    name = "p",
     returnType = "Lnet/sjava/officereader/databinding/AboutRowBinding;",
+    parameters = listOf(
+        "Landroid/view/ViewGroup;",
+        "I",
+        "I",
+        "I",
+        "Ljava/lang/String;",
+        "Z",
+        "Ljava/lang/Runnable;",
+    ),
 )
 
 @Suppress("unused")

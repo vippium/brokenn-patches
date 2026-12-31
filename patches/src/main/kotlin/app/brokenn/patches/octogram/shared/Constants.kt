@@ -9,7 +9,7 @@ object Constants {
         packageName = "it.octogram.android",
         appIconColor = 0x2AABEE,
         targets = listOf(
-            AppTarget(version = "3.6.1 Beta 2")
+            AppTarget(version = "3.6.3")
         )
     )
 }

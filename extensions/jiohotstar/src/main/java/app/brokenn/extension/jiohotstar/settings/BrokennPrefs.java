@@ -19,39 +19,133 @@ public final class BrokennPrefs {
         }
     }
 
-    public static boolean isTabHidden(String title) {
-        if (title == null) return false;
-        String key;
-        switch (title) {
-            case "For You":  key = "hide_tab_for_you";  break;
-            case "Jeeto":    key = "hide_tab_jeeto";    break;
-            case "Memes":    key = "hide_tab_memes";    break;
-            case "Live Chat": key = "hide_tab_live_chat"; break;
-            default: return false;
+    private static final java.util.Set<String> REPORTED_TITLES = new java.util.HashSet<>();
+    private static final java.util.Set<String> REPORTED_TABS = new java.util.HashSet<>();
+
+    /** Titles are server-sent BFF strings, so compare them stripped of case, spacing and punctuation. */
+    private static String norm(String title) {
+        if (title == null) return "";
+        String lower = title.toLowerCase(java.util.Locale.ROOT).trim();
+        StringBuilder out = new StringBuilder(lower.length());
+        for (int i = 0; i < lower.length(); i++) {
+            char c = lower.charAt(i);
+            if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
+                out.append(c);
+            } else if (Character.isWhitespace(c) || c == '-' || c == '_' || c == '/' || c == '&') {
+                out.append(' ');
+            }
         }
-        SharedPreferences p = prefs();
-        return p != null && p.getBoolean(key, false);
+        return out.toString().trim().replaceAll(" +", " ");
     }
 
-    public static boolean isPlayerButtonHidden(String title) {
-        if (title == null) return false;
-        String key;
-        switch (title) {
-            case "Watch Next":   key = "hide_player_watch_next";    break;
-            case "Episodes":     key = "hide_player_episodes";      break;
-            case "Shop":         key = "hide_player_shop";          break;
-            case "Order Food":   key = "hide_player_shop";          break;
-            case "Speed":        key = "hide_player_speed";         break;
-            case "Rate":         key = "hide_player_rate";          break;
-            case "Next Episode": key = "hide_player_next_episode";  break;
-            default: return false;
+    /** Tab title -> preference key, or null when the tab is not a known one. */
+    private static String tabKey(String normTitle) {
+        switch (normTitle) {
+            case "for you":     return "hide_tab_for_you";
+            case "jeeto":       return "hide_tab_jeeto";
+            case "memes":       return "hide_tab_memes";
+            case "live chat":   return "hide_tab_live_chat";
+            case "scorecard":
+            case "score card":
+            case "score":       return "hide_tab_scorecard";
+            case "commentary":  return "hide_tab_commentary";
+            case "stats":
+            case "statistics":  return "hide_tab_stats";
+            case "players":
+            case "player":
+            case "playing xi":
+            case "squad":
+            case "squads":
+            case "teams":       return "hide_tab_players";
+            case "key moments":
+            case "key moment":
+            case "keymoments":
+            case "keymoment":   return "hide_tab_key_moments";
+            case "cams":
+            case "cam":
+            case "cameras":
+            case "multi cams":
+            case "multicams":   return "hide_tab_cams";
+            default:            return null;
         }
-        SharedPreferences p = prefs();
-        return p != null && p.getBoolean(key, false);
     }
+
+    /** Player menu button title -> preference key, or null when the button is not a known one. */
+    private static String playerKey(String normTitle) {
+        switch (normTitle) {
+            case "watch next":
+            case "watch more":   return "hide_player_watch_next";
+            case "episodes":
+            case "episode":      return "hide_player_episodes";
+            case "shop":
+            case "order food":   return "hide_player_shop";
+            case "speed":
+            case "playback speed": return "hide_player_speed";
+            case "rate":
+            case "rate this":    return "hide_player_rate";
+            case "next episode": return "hide_player_next_episode";
+            case "key moments":
+            case "key moment":
+            case "keymoments":
+            case "keymoment":    return "hide_player_key_moments";
+            case "cams":
+            case "cam":
+            case "cameras":
+            case "multi cams":
+            case "multicams":
+            case "multi camera": return "hide_player_cams";
+            case "score":
+            case "scorecard":
+            case "score card":
+            case "scores":       return "hide_player_score";
+            case "360":
+            case "360 view":
+            case "360 mode":
+            case "360 video":    return "hide_player_360";
+            default:             return null;
+        }
+    }
+
+    public static boolean isTabHidden(String title) {
+        String key = tabKey(norm(title));
+        if (key == null) {
+            if (title != null && title.length() > 0 && REPORTED_TABS.add(title)) {
+                android.util.Log.i("Brokenn", "tab title not mapped: " + title);
+            }
+            return false;
+        }
+        return isSet(key);
+    }
+
+    /** Live streams title the same slot "Watch more", so compare without case. */
+    public static boolean isPlayerButtonHidden(String title) {
+        String normalised = norm(title);
+        String key = playerKey(normalised);
+        if (key == null) {
+            String shown = (title == null || title.length() == 0) ? "(empty)" : title;
+            if (REPORTED_TITLES.add(shown)) {
+                android.util.Log.i("Brokenn", "player button title not mapped: " + shown);
+            }
+            return false;
+        }
+        return isSet(key);
+    }
+
+    private static final java.util.Set<String> REPORTED_TOP = new java.util.HashSet<>();
 
     public static void addTopBarItem(Object listObj, Object item) {
-        if (item != null && isSet(topBarKey(String.valueOf(item)))) return;
+        if (item == null) return;
+        String label = String.valueOf(item);
+        String key = topBarKey(label);
+        if (isSet(key)) {
+            if (REPORTED_TOP.add("h:" + label)) {
+                android.util.Log.i("Brokenn", "top bar hidden: " + label + " -> " + key);
+            }
+            return;
+        }
+        if (key == null && REPORTED_TOP.add("u:" + label)) {
+            android.util.Log.i("Brokenn", "top bar not mapped: " + label);
+        }
         try {
             ((java.util.List) listObj).add(item);
         } catch (Throwable t) {
@@ -59,12 +153,13 @@ public final class BrokennPrefs {
         }
     }
 
+    // Top bar elements arrive as data-class toString() labels from the sealed hierarchy bt.1/a.
     private static String topBarKey(String label) {
         if (label.startsWith("Setting(")) return "hide_player_top_settings";
         if (label.equals("Lock")) return "hide_player_top_lock";
         if (label.equals("Landscape")) return "hide_player_top_fullscreen";
         if (label.equals("Portrait")) return "hide_player_top_fullscreen";
-        if (label.startsWith("MaxViewGoLandscape(")) return "hide_player_top_fullscreen";
+        if (label.startsWith("Vr360(")) return "hide_player_360";
         if (label.startsWith("Cast(data=")) return "hide_player_top_cast";
         return null;
     }
@@ -171,8 +266,194 @@ public final class BrokennPrefs {
         return flag("hide_sponsored_pills");
     }
 
+    /**
+     * Tab decision for the watch page: sponsored brand tabs first, then the user's hidden titles.
+     * Keeping the string checks here means the hook only has to pass title and space URL.
+     */
+    public static boolean shouldSkipTab(String title, String spaceUrl) {
+        return BrokennLogic.shouldSkipTab(hideBrandTabs(), spaceUrl, isTabHidden(title));
+    }
+
+    /** True when a pill's lottie name marks it as a sponsored placement. */
+    public static boolean isSponsoredPill(String lottieName) {
+        return BrokennLogic.isSponsoredPill(lottieName, hideSponsoredPills());
+    }
+
+    /** True when a pill segment belongs to the voice assistant orb. */
+    public static boolean isAskPill(String lottieName) {
+        return BrokennLogic.isAskPill(lottieName);
+    }
+
     private static boolean flag(String key) {
         SharedPreferences p = prefs();
         return p != null && p.getBoolean(key, false);
+    }
+
+    // ------------------------------------------------------------------ speeds
+
+    private static final String SPEED_KEY = "custom_speeds";
+    private static final String SPEED_DEFAULTS_KEY = "custom_speeds_defaults";
+    private static final String SPEED_OPTION_CLASS =
+        "com.hotstar.bff.models.widget.BffPlayerSettingsPlaybackSpeedOption";
+    private static final float SPEED_MIN = 0.25f;
+    private static final float SPEED_MAX = 10.0f;
+
+    /** Parses a comma or newline separated list into ascending, de-duplicated speeds. */
+    public static java.util.ArrayList<Float> parseSpeeds(String raw) {
+        return BrokennLogic.parseSpeeds(raw);
+    }
+
+    /** Editor input: strictly one speed per line, so stray commas are not treated as separators. */
+    public static java.util.ArrayList<Float> parseSpeedLines(String raw) {
+        return BrokennLogic.parseSpeedLines(raw);
+    }
+
+    /** Configured speeds, ascending. Empty means the stock JioHotstar list is used. */
+    public static java.util.ArrayList<Float> customSpeeds() {
+        return parseSpeeds(prefString(SPEED_KEY, ""));
+    }
+
+    public static String customSpeedsRaw() {
+        return prefString(SPEED_KEY, "");
+    }
+
+    /** The stock list as last seen from the player, so reset can restore it. */
+    public static String stockSpeedsRaw() {
+        return prefString(SPEED_DEFAULTS_KEY, "");
+    }
+
+    public static void setCustomSpeeds(java.util.List<Float> speeds) {
+        StringBuilder csv = new StringBuilder();
+        for (Float speed : speeds) {
+            if (csv.length() > 0) csv.append(',');
+            csv.append(BrokennLogic.serialize(speed));
+        }
+        SharedPreferences p = prefs();
+        if (p != null) p.edit().putString(SPEED_KEY, csv.toString()).apply();
+    }
+
+    /**
+     * Replaces the stock speed menu with the configured one. Returns the stock list untouched
+     * unless custom speeds are set, so nothing changes for users who never open the editor.
+     */
+    public static java.util.ArrayList<Object> applySpeedList(java.util.ArrayList<Object> stock) {
+        if (stock == null) return null;
+        rememberStockSpeeds(stock);
+
+        java.util.ArrayList<Float> wanted = customSpeeds();
+        if (wanted.isEmpty()) return stock;
+
+        try {
+            Class<?> type = Class.forName(SPEED_OPTION_CLASS);
+            java.lang.reflect.Constructor<?> ctor =
+                type.getConstructor(String.class, String.class, boolean.class, float.class);
+            java.lang.reflect.Field title = type.getField("b");
+            java.lang.reflect.Field isSelected = type.getField("d");
+            java.lang.reflect.Field speed = type.getField("e");
+
+            // Borrow JioHotstar's own suffix ("1.5x" vs "1.5x") and its current selection.
+            String suffix = "x";
+            float current = 1f;
+            boolean hasCurrent = false;
+            for (Object option : stock) {
+                if (option == null || !type.isInstance(option)) continue;
+                if (!hasCurrent && isSelected.getBoolean(option)) {
+                    current = speed.getFloat(option);
+                    hasCurrent = true;
+                }
+                Object label = title.get(option);
+                if (label instanceof String) {
+                    String tail = ((String) label).replaceAll("[0-9.\\s]", "");
+                    if (tail.length() > 0) suffix = tail;
+                }
+            }
+
+            java.util.ArrayList<Object> rebuilt = new java.util.ArrayList<Object>(wanted.size());
+            for (Float value : wanted) {
+                boolean selected = hasCurrent && Math.abs(value - current) < 0.001f;
+                rebuilt.add(ctor.newInstance(number(value) + suffix, "", selected, value));
+            }
+            return rebuilt;
+        } catch (Throwable t) {
+            android.util.Log.i("Brokenn", "speed menu rebuild failed: " + t);
+            return stock;
+        }
+    }
+
+    private static void rememberStockSpeeds(java.util.ArrayList<Object> stock) {
+        try {
+            Class<?> type = Class.forName(SPEED_OPTION_CLASS);
+            java.lang.reflect.Field speed = type.getField("e");
+            java.util.ArrayList<Float> values = new java.util.ArrayList<Float>();
+            for (Object option : stock) {
+                if (option != null && type.isInstance(option)) values.add(speed.getFloat(option));
+            }
+            if (values.isEmpty()) return;
+            java.util.Collections.sort(values);
+            StringBuilder csv = new StringBuilder();
+            for (Float value : values) {
+                if (csv.length() > 0) csv.append(',');
+                csv.append(BrokennLogic.serialize(value));
+            }
+            SharedPreferences p = prefs();
+            if (p != null && !csv.toString().equals(p.getString(SPEED_DEFAULTS_KEY, ""))) {
+                p.edit().putString(SPEED_DEFAULTS_KEY, csv.toString()).apply();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    // ------------------------------------------------------------ double tap skip
+
+    private static final String SKIP_INITIAL_KEY = "skip_initial";
+    private static final String SKIP_INCREMENT_KEY = "skip_increment";
+    private static final int SKIP_MIN = 1;
+    private static final int SKIP_MAX = 60;
+
+    public static int skipInitial() {
+        return prefInt(SKIP_INITIAL_KEY, 10);
+    }
+
+    public static int skipIncrement() {
+        return prefInt(SKIP_INCREMENT_KEY, 10);
+    }
+
+    public static void setSkipInitial(int seconds) {
+        SharedPreferences p = prefs();
+        if (p != null) p.edit().putInt(SKIP_INITIAL_KEY, clampSkip(seconds)).apply();
+    }
+
+    public static void setSkipIncrement(int seconds) {
+        SharedPreferences p = prefs();
+        if (p != null) p.edit().putInt(SKIP_INCREMENT_KEY, clampSkip(seconds)).apply();
+    }
+
+    public static String skipSummary() {
+        return skipInitial() + "s, then +" + skipIncrement() + "s per tap";
+    }
+
+    /** Seconds to skip for a double tap count, honouring the initial value and the increment. */
+    public static int skipSeconds(int taps) {
+        return BrokennLogic.skipSeconds(taps, skipInitial(), skipIncrement());
+    }
+
+    private static int clampSkip(int seconds) {
+        return BrokennLogic.clampSkip(seconds);
+    }
+
+    private static int prefInt(String key, int fallback) {
+        SharedPreferences p = prefs();
+        return p == null ? fallback : p.getInt(key, fallback);
+    }
+
+    /** 1.0 -> "1", 0.5 -> "0.5", 1.125 -> "1.125" */
+    public static String number(float value) {
+        return BrokennLogic.number(value);
+    }
+
+    private static String prefString(String key, String fallback) {
+        SharedPreferences p = prefs();
+        String value = p == null ? null : p.getString(key, fallback);
+        return value == null ? fallback : value;
     }
 }

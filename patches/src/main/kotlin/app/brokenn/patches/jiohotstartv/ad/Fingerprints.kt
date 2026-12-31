@@ -7,9 +7,13 @@ import com.android.tools.smali.dexlib2.AccessFlags
 internal object AdMetadataConstructorFingerprint : Fingerprint(
     returnType = "V",
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.CONSTRUCTOR),
-    parameters = listOf("Z", "Z", "Z", "Z", "Z", "Ljava/lang/String;", "Ljava/util/List;"),
+    parameters = listOf(
+        "Z", "Z", "Z", "Z", "Z",
+        "Ljava/lang/String;", "Ljava/lang/String;","Ljava/util/List;",
+    ),
     filters = listOf(
         string("ssaiTag"),
+        string("userSegment"),
         string("perPodPositions")
     )
 )

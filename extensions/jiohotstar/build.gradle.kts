@@ -12,4 +12,12 @@ android {
     defaultConfig {
         buildConfigField("String", "PATCHES_VERSION", "\"${project.version}\"")
     }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+}
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
 }

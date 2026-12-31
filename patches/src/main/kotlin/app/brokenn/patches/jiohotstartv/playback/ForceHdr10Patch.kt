@@ -12,7 +12,11 @@ val forceHdr10Patch = bytecodePatch(
     compatibleWith(COMPATIBILITY_HOTSTAR_TV)
 
     execute {
-        IsHdr10SupportedFingerprint.method.addInstructions(0, """
+        val method = IsHdr10SupportedFingerprint.method
+        require(method.returnType == "Z") { "Force HDR10: HDR check no longer returns boolean" }
+        require(method.implementation!!.registerCount > 0) { "Force HDR10: no scratch register" }
+
+        method.addInstructions(0, """
             const/4 v0, 0x1
             return v0
         """)

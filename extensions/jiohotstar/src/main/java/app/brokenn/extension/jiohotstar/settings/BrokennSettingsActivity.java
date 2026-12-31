@@ -31,8 +31,22 @@ public class BrokennSettingsActivity extends Activity {
     private static final int SUBTLE = 0xFF8E8E9A;
     private static final int ACCENT = 0xFFFF5A79;
 
+    /** Used when JioHotstar's own list has not been recorded yet. */
+    private static final String DEFAULT_SPEEDS = "0.25,0.5,0.75,1,1.25,1.5,2";
+
+    private static final int PAGE_MAIN = 0;
+    private static final int PAGE_PLAYER = 1;
+    private static final int PAGE_WATCH = 2;
+
     private android.graphics.Typeface iconFont;
     private SharedPreferences prefs;
+
+    private android.widget.FrameLayout frame;
+    private android.widget.ScrollView scrollView;
+    private LinearLayout contentRoot;
+    private TextView titleView;
+    private TextView brandView;
+    private int page = PAGE_MAIN;
 
     /** True when a setting changed since open, so leaving prompts a restart. */
     private boolean dirty;
@@ -50,7 +64,7 @@ public class BrokennSettingsActivity extends Activity {
             getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
         }
 
-        android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
+        frame = new android.widget.FrameLayout(this);
         frame.setBackgroundColor(BG);
 
         View glow = new View(this) {
@@ -69,9 +83,9 @@ public class BrokennSettingsActivity extends Activity {
             android.view.ViewGroup.LayoutParams.MATCH_PARENT,
             Math.round(0.5f * getResources().getDisplayMetrics().heightPixels)));
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(20), dp(8), dp(20), dp(20));
+        contentRoot = new LinearLayout(this);
+        contentRoot.setOrientation(LinearLayout.VERTICAL);
+        contentRoot.setPadding(dp(20), dp(8), dp(20), dp(20));
 
         final int barHeight = dp(88);
         LinearLayout appBar = new LinearLayout(this);
@@ -94,14 +108,14 @@ public class BrokennSettingsActivity extends Activity {
         });
         appBar.addView(backHolder);
 
-        TextView brand = text("Brokenn", 22, ACCENT, true);
+        brandView = text("Brokenn", 22, ACCENT, true);
         Typeface introScript = Fonts.introScript(this);
-        if (introScript != null) brand.setTypeface(introScript);
-        brand.setPadding(dp(14), 0, 0, 0);
-        appBar.addView(brand);
+        if (introScript != null) brandView.setTypeface(introScript);
+        brandView.setPadding(dp(14), 0, 0, 0);
+        appBar.addView(brandView);
 
-        TextView title = text(" settings", 16, FG, true);
-        appBar.addView(title);
+        titleView = text(" settings", 16, FG, true);
+        appBar.addView(titleView);
 
         android.widget.FrameLayout.LayoutParams barParams = new android.widget.FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, barHeight);
@@ -112,70 +126,570 @@ public class BrokennSettingsActivity extends Activity {
         LayoutTransition rootTransition = new LayoutTransition();
         rootTransition.enableTransitionType(LayoutTransition.CHANGING);
         rootTransition.setDuration(220);
-        root.setLayoutTransition(rootTransition);
+        contentRoot.setLayoutTransition(rootTransition);
 
-        // One glass card per feature group; cards only render for included patches.
-        BrokennStatus.load();
-        boolean showPlayer = BrokennStatus.hidePlayerButtons;
-        boolean showTabs = BrokennStatus.hideWatchPageElements;
-        if (showPlayer || showTabs) {
-            addStaticHeading(root, "WATCH PAGE");
-        }
-        if (showPlayer) {
-            LinearLayout playerCard = featureCard(root, "Hide player buttons",
-                "Removes the selected buttons from the player.");
-            addToggle(playerCard, "Watch Next", "Removes the Watch Next button.", "hide_player_watch_next", false, true);
-            addToggle(playerCard, "Episodes", "Removes the Episodes button.", "hide_player_episodes", false, true);
-            addToggle(playerCard, "Shop", "Removes the Shop / Order Food button.", "hide_player_shop", false, true);
-            addToggle(playerCard, "Speed", "Removes the playback speed button.", "hide_player_speed", false, true);
-            addToggle(playerCard, "Rate", "Removes the rate button.", "hide_player_rate", false, true);
-            addToggle(playerCard, "Next Episode", "Removes the next episode button.", "hide_player_next_episode", false, true);
-            addToggle(playerCard, "Back", "Removes the back button from the top bar.", "hide_player_top_back", false, true);
-            addToggle(playerCard, "Settings", "Removes the settings gear from the top bar.", "hide_player_top_settings", false, true);
-            addToggle(playerCard, "Fullscreen", "Removes the fullscreen / exit fullscreen button from the top bar.", "hide_player_top_fullscreen", false, true);
-            addToggle(playerCard, "Lock", "Removes the lock button from the top bar.", "hide_player_top_lock", false, true);
-            addToggle(playerCard, "Cast", "Removes the cast button from the top bar.", "hide_player_top_cast", false, true);
-            removeTrailingDivider(playerCard);
-        }
-
-        if (showTabs) {
-            LinearLayout tabsCard = featureCard(root, "Hide watch page tabs",
-                "Removes the selected tabs from watch page.");
-            addToggle(tabsCard, "For You", "Hides the For You tab.", "hide_tab_for_you", false, true);
-            addToggle(tabsCard, "Jeeto", "Hides the Jeeto tab.", "hide_tab_jeeto", false, true);
-            addToggle(tabsCard, "Memes", "Hides the Memes tab.", "hide_tab_memes", false, true);
-            addToggle(tabsCard, "Live Chat", "Hides the live chat tab.", "hide_tab_live_chat", false, true);
-            addToggle(tabsCard, "Brand tabs", "Hides sponsored brand tabs.", "hide_brand_tabs", false, true);
-            addToggle(tabsCard, "Sponsored pills", "Hides floating sponsored pills.", "hide_sponsored_pills", false, true);
-            removeTrailingDivider(tabsCard);
-        }
-
-        if (BrokennStatus.feedFilter) {
-            addStaticHeading(root, "HOME FEED");
-            LinearLayout shelvesCard = newCard(root);
-            addFilterRow(shelvesCard);
-        }
-
-        if (BrokennStatus.navbar) {
-            addStaticHeading(root, "NAVIGATION");
-            LinearLayout navCard = newCard(root);
-            addNavRow(navCard);
-        }
-
-        LinearLayout about = addStaticSection(root, "ABOUT");
-        addRow(about, "App version", appVersion());
-        addDivider(about);
-        addRow(about, "Patches version", BuildConfig.PATCHES_VERSION);
-
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
-        scroll.addView(root);
+        scrollView = new ScrollView(this);
+        scrollView.setFillViewport(true);
+        scrollView.addView(contentRoot);
         android.widget.FrameLayout.LayoutParams scrollParams = new android.widget.FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.MATCH_PARENT);
         scrollParams.topMargin = dp(88);
-        frame.addView(scroll, scrollParams);
+        frame.addView(scrollView, scrollParams);
         setContentView(frame);
+
+        showPage(PAGE_MAIN);
+    }
+
+    /** Each feature group lives on its own page, so long lists stay short to scan. */
+    private void showPage(final int target) {
+        final int previous = page;
+        boolean animate = page != target && contentRoot.getChildCount() > 0;
+        page = target;
+        titleView.setText(pageTitle(target));
+        brandView.setVisibility(target == PAGE_MAIN ? View.VISIBLE : View.GONE);
+
+        if (!animate) {
+            rebuild(target);
+            return;
+        }
+
+        // Slide out towards the side the page is leaving, then slide the new one in.
+        final int direction = (target == PAGE_MAIN || target < previous) ? -1 : 1;
+        contentRoot.animate().cancel();
+        contentRoot.animate().alpha(0f).translationX(-direction * dp(16)).setDuration(110)
+            .withEndAction(new Runnable() {
+                @Override
+                public void run() {
+                    rebuild(target);
+                    contentRoot.setTranslationX(direction * dp(16));
+                    contentRoot.animate().alpha(1f).translationX(0f).setDuration(170).start();
+                }
+            })
+            .start();
+    }
+
+    private String pageTitle(int target) {
+        if (target == PAGE_PLAYER) return "Player components";
+        if (target == PAGE_WATCH) return "Watch page tweaks";
+        return " settings";
+    }
+
+    private void rebuild(int target) {
+        LayoutTransition transition = contentRoot.getLayoutTransition();
+        contentRoot.setLayoutTransition(null);
+        contentRoot.removeAllViews();
+
+        if (target == PAGE_PLAYER) {
+            buildPlayerComponents();
+        } else if (target == PAGE_WATCH) {
+            buildWatchPageTweaks();
+        } else {
+            buildMain();
+        }
+
+        contentRoot.setLayoutTransition(transition);
+        scrollView.scrollTo(0, 0);
+    }
+
+    private void buildMain() {
+        BrokennStatus.load();
+        // The playback tweaks live on the player page too, so it cannot be gated on the button
+        // patch alone or the speed and skip editors become unreachable.
+        boolean showPlayer = BrokennStatus.hidePlayerButtons
+            || BrokennStatus.customSpeed
+            || BrokennStatus.doubleTapSkip;
+        boolean showWatch = BrokennStatus.hideWatchPageElements;
+
+        if (showPlayer || showWatch) {
+            addStaticHeading(contentRoot, "WATCH PAGE");
+            if (showPlayer) {
+                LinearLayout playerCard = newCard(contentRoot);
+                addNavigationRow(playerCard, "Player components",
+                    "Choose which buttons the player shows.", PAGE_PLAYER);
+            }
+            if (showWatch) {
+                LinearLayout watchCard = newCard(contentRoot);
+                addNavigationRow(watchCard, "Watch page tweaks",
+                    "Choose which tabs and sponsored elements the watch page shows.", PAGE_WATCH);
+            }
+        }
+
+        if (BrokennStatus.feedFilter) {
+            addStaticHeading(contentRoot, "HOME FEED");
+            LinearLayout shelvesCard = newCard(contentRoot);
+            addFilterRow(shelvesCard);
+        }
+
+        if (BrokennStatus.navbar) {
+            addStaticHeading(contentRoot, "NAVIGATION");
+            LinearLayout navCard = newCard(contentRoot);
+            addNavRow(navCard);
+        }
+
+        LinearLayout about = addStaticSection(contentRoot, "ABOUT");
+        addRow(about, "App version", appVersion());
+        addDivider(about);
+        addRow(about, "Patches version", BuildConfig.PATCHES_VERSION);
+    }
+
+    private void buildPlayerComponents() {
+        addStaticHeading(contentRoot, "HIDE PLAYER BUTTONS");
+        LinearLayout card = newCard(contentRoot);
+        addToggle(card, "Watch Next / Watch More", "Removes the Watch Next button, also on live streams.", "hide_player_watch_next", false, true);
+        addToggle(card, "Episodes", "Removes the Episodes button.", "hide_player_episodes", false, true);
+        addToggle(card, "Shop", "Removes the Shop / Order Food button.", "hide_player_shop", false, true);
+        addToggle(card, "Speed", "Removes the playback speed button.", "hide_player_speed", false, true);
+        addToggle(card, "Key Moments", "Removes the Key Moments button.", "hide_player_key_moments", false, true);
+        addToggle(card, "Cams", "Removes the multi-cams button.", "hide_player_cams", false, true);
+        addToggle(card, "Score", "Removes the score / scorecard button.", "hide_player_score", false, true);
+        addToggle(card, "360\u00b0 View", "Removes the 360\u00b0 view button.", "hide_player_360", false, true);
+        addToggle(card, "Rate", "Removes the rate button.", "hide_player_rate", false, true);
+        addToggle(card, "Next Episode", "Removes the next episode button.", "hide_player_next_episode", false, true);
+        addToggle(card, "Back", "Removes the back button from the top bar.", "hide_player_top_back", false, true);
+        addToggle(card, "Settings", "Removes the settings gear from the top bar.", "hide_player_top_settings", false, true);
+        addToggle(card, "Fullscreen", "Removes the fullscreen / exit fullscreen button from the top bar.", "hide_player_top_fullscreen", false, true);
+        addToggle(card, "Lock", "Removes the lock button from the top bar.", "hide_player_top_lock", false, true);
+        addToggle(card, "Cast", "Removes the cast button from the top bar.", "hide_player_top_cast", false, true);
+        removeTrailingDivider(card);
+
+        if (BrokennStatus.customSpeed || BrokennStatus.doubleTapSkip) {
+            addStaticHeading(contentRoot, "PLAYBACK TWEAKS");
+            LinearLayout playbackCard = newCard(contentRoot);
+            if (BrokennStatus.customSpeed) {
+                addSpeedRow(playbackCard);
+            }
+            if (BrokennStatus.customSpeed && BrokennStatus.doubleTapSkip) {
+                addDivider(playbackCard);
+            }
+            if (BrokennStatus.doubleTapSkip) {
+                addSkipRow(playbackCard);
+            }
+            removeTrailingDivider(playbackCard);
+        }
+    }
+
+    private void addSkipRow(LinearLayout card) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(20), dp(12), dp(20), dp(12));
+
+        LinearLayout labels = new LinearLayout(this);
+        labels.setOrientation(LinearLayout.VERTICAL);
+        labels.addView(text("Custom double tap skip", 15, FG, false));
+        TextView descText = text(BrokennPrefs.skipSummary(), 12, SUBTLE, false);
+        descText.setPadding(0, dp(1), dp(12), 0);
+        labels.addView(descText);
+        row.addView(labels, new LinearLayout.LayoutParams(
+            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showSkipDialog();
+            }
+        });
+        addRipple(row, false);
+        card.addView(row);
+    }
+
+    private void showSkipDialog() {
+        final android.app.Dialog dialog = new android.app.Dialog(this);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable panel = new GradientDrawable();
+        panel.setColor(SURFACE);
+        panel.setCornerRadius(dp(20));
+        panel.setStroke(dp(1), SURFACE_STROKE);
+        box.setBackground(panel);
+        int pad = dp(20);
+        box.setPadding(pad, pad, pad, dp(16));
+
+        box.addView(text("Custom double tap skip", 17, FG, true));
+        TextView subtitle = text("Drag the slider, or tap \u2212 / + to move one second.",
+            12.5f, SUBTLE, false);
+        subtitle.setPadding(0, dp(6), 0, dp(10));
+        box.addView(subtitle);
+
+        final int[] values = { BrokennPrefs.skipInitial(), BrokennPrefs.skipIncrement() };
+        final TextView[] valueViews = new TextView[2];
+        final SkipSliderView[] sliders = new SkipSliderView[2];
+
+        final Runnable refresh = new Runnable() {
+            @Override
+            public void run() {
+                for (int i = 0; i < 2; i++) {
+                    if (valueViews[i] != null) valueViews[i].setText(values[i] + "s");
+                    if (sliders[i] != null) sliders[i].setValue(values[i]);
+                }
+            }
+        };
+
+        addSkipSlider(box, "First tap", "double tap once", 0, values, valueViews, sliders, refresh);
+        addSkipSlider(box, "Each extra tap", "while the ripple is still showing", 1,
+            values, valueViews, sliders, refresh);
+
+        LinearLayout buttons = new LinearLayout(this);
+        buttons.setOrientation(LinearLayout.HORIZONTAL);
+        buttons.setGravity(Gravity.CENTER_VERTICAL);
+        buttons.setPadding(0, dp(16), 0, 0);
+
+        TextView reset = text("Reset", 14, SUBTLE, true);
+        reset.setPadding(dp(16), dp(10), dp(16), dp(10));
+        reset.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                values[0] = 10;
+                values[1] = 10;
+                refresh.run();
+            }
+        });
+        buttons.addView(reset);
+        buttons.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
+
+        TextView cancel = text("Cancel", 14, SUBTLE, true);
+        cancel.setPadding(dp(16), dp(10), dp(16), dp(10));
+        cancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+            }
+        });
+        buttons.addView(cancel);
+
+        TextView ok = text("Save", 14, 0xFFFFFFFF, true);
+        GradientDrawable okBg = new GradientDrawable();
+        okBg.setColor(ACCENT);
+        okBg.setCornerRadius(dp(999));
+        ok.setBackground(okBg);
+        ok.setPadding(dp(20), dp(10), dp(20), dp(10));
+        LinearLayout.LayoutParams okParams = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        okParams.leftMargin = dp(10);
+        buttons.addView(ok, okParams);
+        box.addView(buttons);
+
+        ok.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                BrokennPrefs.setSkipInitial(values[0]);
+                BrokennPrefs.setSkipIncrement(values[1]);
+                dialog.dismiss();
+                rebuild(PAGE_PLAYER);
+            }
+        });
+
+        dialog.setContentView(box);
+        android.view.Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
+            android.view.WindowManager.LayoutParams params = window.getAttributes();
+            params.width = Math.round(340 * getResources().getDisplayMetrics().density);
+            window.setAttributes(params);
+        }
+        dialog.show();
+        refresh.run();
+    }
+
+    /** A labelled slider with one second steppers on either side, so both hands work. */
+    private void addSkipSlider(LinearLayout parent, String label, String hint, final int index,
+                               final int[] values, final TextView[] valueViews,
+                               final SkipSliderView[] sliders, final Runnable refresh) {
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(0, dp(6), 0, 0);
+
+        LinearLayout labels = new LinearLayout(this);
+        labels.setOrientation(LinearLayout.VERTICAL);
+        labels.addView(text(label, 14, FG, false));
+        TextView hintView = text(hint, 11.5f, SUBTLE, false);
+        hintView.setPadding(0, dp(1), dp(12), 0);
+        labels.addView(hintView);
+        header.addView(labels, new LinearLayout.LayoutParams(
+            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        valueViews[index] = text("", 22, ACCENT, true);
+        header.addView(valueViews[index]);
+        parent.addView(header);
+
+        LinearLayout control = new LinearLayout(this);
+        control.setOrientation(LinearLayout.HORIZONTAL);
+        control.setGravity(Gravity.CENTER_VERTICAL);
+        control.setPadding(0, dp(2), 0, dp(2));
+
+        TextView minus = stepButton("\u2212");
+        TextView plus = stepButton("+");
+
+        SkipSliderView slider = new SkipSliderView(this);
+        slider.setValue(values[index]);
+        sliders[index] = slider;
+        slider.setOnChange(new SkipSliderView.OnChange() {
+            @Override
+            public void onChange(int value) {
+                values[index] = value;
+                refresh.run();
+            }
+        });
+
+        minus.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                values[index] = Math.max(1, values[index] - 1);
+                refresh.run();
+            }
+        });
+        plus.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                values[index] = Math.min(60, values[index] + 1);
+                refresh.run();
+            }
+        });
+
+        control.addView(minus);
+        control.addView(slider, new LinearLayout.LayoutParams(
+            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        control.addView(plus);
+        parent.addView(control);
+    }
+
+    private TextView stepButton(String symbol) {
+        TextView button = text(symbol, 18, FG, true);
+        button.setGravity(Gravity.CENTER);
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(0xFF23232C);
+        background.setCornerRadius(dp(999));
+        background.setStroke(dp(1), SURFACE_STROKE);
+        button.setBackground(background);
+        button.setLayoutParams(new LinearLayout.LayoutParams(dp(34), dp(34)));
+        return button;
+    }
+
+    private void addSpeedRow(LinearLayout card) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(20), dp(12), dp(20), dp(12));
+
+        LinearLayout labels = new LinearLayout(this);
+        labels.setOrientation(LinearLayout.VERTICAL);
+        labels.addView(text("Custom playback speed", 15, FG, false));
+        TextView descText = text(speedSummary(), 12, SUBTLE, false);
+        descText.setPadding(0, dp(1), dp(12), 0);
+        labels.addView(descText);
+        row.addView(labels, new LinearLayout.LayoutParams(
+            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showSpeedDialog();
+            }
+        });
+        addRipple(row, false);
+        card.addView(row);
+    }
+
+    private String speedSummary() {
+        java.util.ArrayList<Float> speeds = BrokennPrefs.customSpeeds();
+        if (speeds.isEmpty()) {
+            String stock = BrokennPrefs.stockSpeedsRaw();
+            return stock.length() == 0 ? "JioHotstar defaults" : "JioHotstar defaults: " + stock;
+        }
+        return speeds.size() + (speeds.size() == 1 ? " speed" : " speeds");
+    }
+
+    private String speedsForEditor() {
+        java.util.ArrayList<Float> speeds = BrokennPrefs.customSpeeds();
+        if (speeds.isEmpty()) {
+            speeds = BrokennPrefs.parseSpeeds(BrokennPrefs.stockSpeedsRaw());
+        }
+        if (speeds.isEmpty()) {
+            speeds = BrokennPrefs.parseSpeeds(DEFAULT_SPEEDS);
+        }
+        return speedLines(speeds);
+    }
+
+    /** The stock JioHotstar list, used by the dialog's Reset button. */
+    private String defaultSpeedsText() {
+        java.util.ArrayList<Float> speeds = BrokennPrefs.parseSpeeds(BrokennPrefs.stockSpeedsRaw());
+        if (speeds.isEmpty()) {
+            speeds = BrokennPrefs.parseSpeeds(DEFAULT_SPEEDS);
+        }
+        return speedLines(speeds);
+    }
+
+    private String speedLines(java.util.ArrayList<Float> speeds) {
+        StringBuilder text = new StringBuilder();
+        for (Float speed : speeds) {
+            if (text.length() > 0) text.append('\n');
+            text.append(BrokennPrefs.number(speed));
+        }
+        return text.toString();
+    }
+
+    /** One speed per line, ascending in the player. Clearing every line restores the stock menu. */
+    private void showSpeedDialog() {
+        final android.app.Dialog dialog = new android.app.Dialog(this);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable panel = new GradientDrawable();
+        panel.setColor(SURFACE);
+        panel.setCornerRadius(dp(20));
+        panel.setStroke(dp(1), SURFACE_STROKE);
+        box.setBackground(panel);
+        int pad = dp(20);
+        box.setPadding(pad, pad, pad, dp(16));
+
+        box.addView(text("Custom playback speed", 17, FG, true));
+        TextView subtitle = text(
+            "One speed per line, anything from 0.25 to 10. Empty means the JioHotstar default menu.",
+            12.5f, SUBTLE, false);
+        subtitle.setPadding(0, dp(6), 0, dp(14));
+        box.addView(subtitle);
+
+        final EditText input = new EditText(this);
+        input.setText(speedsForEditor());
+        input.setGravity(Gravity.TOP);
+        input.setMinLines(8);
+        input.setMaxLines(14);
+        input.setTextColor(FG);
+        input.setHintTextColor(SUBTLE);
+        input.setHint("0.25\n0.5\n0.75\n1\n1.5\n2");
+        input.setTextSize(14f);
+        // A text type, not TYPE_CLASS_NUMBER: numeric input is single line (no Enter) on many IMEs
+        // and some of them do not offer the decimal separator here.
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+            | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        GradientDrawable field = new GradientDrawable();
+        field.setColor(0xFF0F0F14);
+        field.setCornerRadius(dp(12));
+        field.setStroke(dp(1), SURFACE_STROKE);
+        input.setBackground(field);
+        input.setPadding(dp(12), dp(10), dp(12), dp(10));
+        box.addView(input, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        LinearLayout buttons = new LinearLayout(this);
+        buttons.setOrientation(LinearLayout.HORIZONTAL);
+        buttons.setGravity(Gravity.CENTER_VERTICAL);
+        buttons.setPadding(0, dp(16), 0, 0);
+
+        TextView reset = text("Reset", 14, SUBTLE, true);
+        reset.setPadding(dp(16), dp(10), dp(16), dp(10));
+        reset.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                input.setText(defaultSpeedsText());
+                input.setSelection(input.getText().length());
+            }
+        });
+        buttons.addView(reset);
+
+        View spacer = new View(this);
+        buttons.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
+
+        TextView cancel = text("Cancel", 14, SUBTLE, true);
+        cancel.setPadding(dp(16), dp(10), dp(16), dp(10));
+        cancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+            }
+        });
+        buttons.addView(cancel);
+
+        TextView ok = text("Save", 14, 0xFFFFFFFF, true);
+        GradientDrawable okBg = new GradientDrawable();
+        okBg.setColor(ACCENT);
+        okBg.setCornerRadius(dp(999));
+        ok.setBackground(okBg);
+        ok.setPadding(dp(20), dp(10), dp(20), dp(10));
+        LinearLayout.LayoutParams okParams = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        okParams.leftMargin = dp(10);
+        buttons.addView(ok, okParams);
+        box.addView(buttons);
+
+        ok.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                java.util.ArrayList<Float> speeds =
+                    BrokennPrefs.parseSpeedLines(input.getText().toString());
+                BrokennPrefs.setCustomSpeeds(speeds);
+                dialog.dismiss();
+                rebuild(PAGE_PLAYER);
+            }
+        });
+
+        dialog.setContentView(box);
+        android.view.Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
+            android.view.WindowManager.LayoutParams params = window.getAttributes();
+            params.width = Math.round(320 * getResources().getDisplayMetrics().density);
+            window.setAttributes(params);
+        }
+        dialog.show();
+    }
+
+    private void buildWatchPageTweaks() {
+        addStaticHeading(contentRoot, "HIDE WATCH PAGE TABS");
+        LinearLayout card = newCard(contentRoot);
+        addToggle(card, "For You", "Hides the For You tab.", "hide_tab_for_you", false, true);
+        addToggle(card, "Jeeto", "Hides the Jeeto tab.", "hide_tab_jeeto", false, true);
+        addToggle(card, "Memes", "Hides the Memes tab.", "hide_tab_memes", false, true);
+        addToggle(card, "Live Chat", "Hides the live chat tab.", "hide_tab_live_chat", false, true);
+        addToggle(card, "Scorecard", "Hides the Scorecard tab.", "hide_tab_scorecard", false, true);
+        addToggle(card, "Commentary", "Hides the Commentary tab.", "hide_tab_commentary", false, true);
+        addToggle(card, "Stats", "Hides the Stats tab.", "hide_tab_stats", false, true);
+        addToggle(card, "Players", "Hides the Players tab.", "hide_tab_players", false, true);
+        addToggle(card, "Key Moments", "Hides the Key Moments tab.", "hide_tab_key_moments", false, true);
+        addToggle(card, "Cams", "Hides the Cams tab.", "hide_tab_cams", false, true);
+        addToggle(card, "Brand tabs", "Hides sponsored brand tabs.", "hide_brand_tabs", false, true);
+        addToggle(card, "Sponsored pills", "Hides floating sponsored pills.", "hide_sponsored_pills", false, true);
+        removeTrailingDivider(card);
+    }
+
+    private void addNavigationRow(LinearLayout card, String label, String description, final int target) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(20), dp(12), dp(20), dp(12));
+
+        LinearLayout labels = new LinearLayout(this);
+        labels.setOrientation(LinearLayout.VERTICAL);
+
+        TextView labelText = text(label, 15, FG, false);
+        labels.addView(labelText);
+
+        TextView descText = text(description, 12, SUBTLE, false);
+        descText.setPadding(0, dp(1), dp(12), 0);
+        labels.addView(descText);
+
+        row.addView(labels, new LinearLayout.LayoutParams(
+            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        ChevronView chevron = new ChevronView(this, SUBTLE, false);
+        chevron.setRotation(-90f); // down-pointing V rotated to point right
+        row.addView(chevron);
+
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showPage(target);
+            }
+        });
+
+        addRipple(row, false);
+        card.addView(row);
     }
 
     private void addStaticHeading(LinearLayout parent, String heading) {
@@ -193,52 +707,6 @@ public class BrokennSettingsActivity extends Activity {
 
         LinearLayout card = newCard(parent);
         return card;
-    }
-
-    private LinearLayout featureCard(LinearLayout parent, String heading, String description) {
-        LinearLayout card = newCard(parent);
-
-        LayoutTransition cardTransition = new LayoutTransition();
-        cardTransition.setDuration(220);
-        card.setLayoutTransition(cardTransition);
-
-        final LinearLayout content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setVisibility(View.GONE);
-
-        final ChevronView chevron = new ChevronView(this, SUBTLE, false);
-
-        LinearLayout header = new LinearLayout(this);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(20), dp(10), dp(20), dp(10));
-        header.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                boolean show = content.getVisibility() != View.VISIBLE;
-                content.setVisibility(show ? View.VISIBLE : View.GONE);
-                chevron.setUp(show);
-            }
-        });
-
-        LinearLayout labels = new LinearLayout(this);
-        labels.setOrientation(LinearLayout.VERTICAL);
-
-        TextView headingView = text(heading, 15, FG, false);
-        labels.addView(headingView);
-
-        TextView descView = text(description, 12, SUBTLE, false);
-        descView.setPadding(0, dp(1), dp(12), 0);
-        labels.addView(descView);
-
-        header.addView(labels, new LinearLayout.LayoutParams(
-            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        header.addView(chevron);
-
-        addRipple(header, false);
-        card.addView(header);
-        card.addView(content);
-        return content;
     }
 
     private void removeTrailingDivider(LinearLayout card) {
@@ -509,6 +977,10 @@ public class BrokennSettingsActivity extends Activity {
     }
 
     private void handleBack() {
+        if (page != PAGE_MAIN) {
+            showPage(PAGE_MAIN);
+            return;
+        }
         if (!dirty) {
             finish();
             return;

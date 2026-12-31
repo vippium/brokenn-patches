@@ -1,3 +1,65 @@
+## [1.8.0-dev.3](https://github.com/vippium/brokenn-patches/compare/v1.8.0-dev.2...v1.8.0-dev.3) (2026-12-31)
+
+### 🎉 What's New
+
+* **JioHotstar TV** — Add `Disable startup sound` patch ([327a180](https://github.com/vippium/brokenn-patches/commit/327a180e93e898c7916ed237917ede6676406fd4))
+
+### 🚀 Updated App Support
+
+* **JioHotstar** — Add support for 26.12.21.1 ([04211e5](https://github.com/vippium/brokenn-patches/commit/04211e5e6f0068f211be0d205ebfe4463a639dc4))
+* **JioHotstar TV** — Add support for 26.12.21.3 ([55999e2](https://github.com/vippium/brokenn-patches/commit/55999e213bf3a2d44daeb2d30fd88c69ac176009))
+
+### 🐛 Fixes
+
+* **JioHotstar TV** — Fixed failing of **Remove Ads** patch on newer builds ([01f220e](https://github.com/vippium/brokenn-patches/commit/01f220ebcc74f263968dd3616b122ec109d0859d))
+* **Office Reader** — Fixed failing of **Unlock Premium** patch on newer builds ([5c9aa96](https://github.com/vippium/brokenn-patches/commit/5c9aa961d71a64659dc8ba538764aaa25ef53a05))
+
+### 🔧 Improvements
+
+* dependencies: Update morphe-patcher to 2.9.2 ([0156c60](https://github.com/vippium/brokenn-patches/commit/0156c6079a296c008933be22f591b3aa14cfc9b9))
+
+## [1.8.0-dev.2](https://github.com/vippium/brokenn-patches/compare/v1.8.0-dev.1...v1.8.0-dev.2) (2026-12-23)
+
+### 🎉 What's New
+
+* **JioHotstar**
+  * Add Custom playback speed — pick the speeds the player offers, 0.25x to 10x ([c1e4082](https://github.com/vippium/brokenn-patches/commit/c1e408297fe615ea44e7e41762f4245ffaadaa50))
+  * Add Custom double tap skip — set the first jump and what each extra tap adds ([51981bc](https://github.com/vippium/brokenn-patches/commit/51981bc2f3c843f4a0a6febe24be196d9084569f))
+  * Expand Hide player buttons and Hide watch page elements to add remaining items ([97fbdca](https://github.com/vippium/brokenn-patches/commit/97fbdca1c5f37c420c34b736bf668f37ed649561))
+
+### 🚀 Updated App Support
+
+* **JioHotstar** — Add support for 26.12.07.1 ([533e85e](https://github.com/vippium/brokenn-patches/commit/533e85e82a73c1e90f511f2ec32a04802045a326))
+* **JioHotstar TV** — Add support for 26.12.07.0 ([4b9aba4](https://github.com/vippium/brokenn-patches/commit/4b9aba46a896876410cc95f2afe3e50b8aed818b))
+* **OctoGram** — Add support for 3.6.3 ([44a6868](https://github.com/vippium/brokenn-patches/commit/44a6868b7956d866e64b09baea28c40085fd081d))
+
+### 🐛 Fixes
+
+* **JioHotstar** — Fixed failing of **Remove Ads** patch on newer builds ([533e85e](https://github.com/vippium/brokenn-patches/commit/533e85e82a73c1e90f511f2ec32a04802045a326))
+
+### 🔧 Improvements
+
+* Bundle Signing: Cryptographically sign patch bundles to display the verified badge ([31b1459](https://github.com/vippium/brokenn-patches/commit/31b14596d5cd5e38e4f82e66297e5af1b2ca1cfa))
+* dependencies: Update morphe-patcher to 2.9.1 ([b0f6275](https://github.com/vippium/brokenn-patches/commit/b0f6275483dc851badca0fcbd851e195982cd46c))
+
+### 🗑️ Removed
+
+* **HiTV** — Dropped patches support ([8ff356c](https://github.com/vippium/brokenn-patches/commit/8ff356c67ca26db095a725f95c183419662908eb))
+
+## [1.8.0-dev.1](https://github.com/vippium/brokenn-patches/compare/v1.7.0...v1.8.0-dev.1) (2026-12-16)
+
+### 🎉 What's New
+
+* **HiTV:** Add initial patches ([04a2923](https://github.com/vippium/brokenn-patches/commit/04a2923358be563ed672b2a723447a594f9fe3aa)) ([#87](https://github.com/vippium/brokenn-patches/issues/87))
+
+### 🚀 Updated App Support
+
+* **HiTV:** Support version 2.1.1
+
+### 🔧 Improvements
+
+* Refactored issue templates with improvements.
+
 ## [1.7.0](https://github.com/vippium/brokenn-patches/compare/v1.6.0...v1.7.0) (2026-12-15)
 
 ### 🎉 What's New

@@ -34,17 +34,15 @@ val enableScreenshotPatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_JIOHOTSTAR)
 
     execute {
+        // Three independent routes clear the secure flag; any one of them is enough.
+        var applied = 0
 
-        runCatching {
-            ComposeFlagSecureFingerprint.method.returnEarly()
-        }
-
-        runCatching {
-            UseSecureViewFingerprint.method.returnEarly(false)
-        }
-
+        runCatching { ComposeFlagSecureFingerprint.method.returnEarly() }.onSuccess { applied++ }
+        runCatching { UseSecureViewFingerprint.method.returnEarly(false) }.onSuccess { applied++ }
         SurfaceSetSecureFingerprint.matchAllOrNull()?.forEach { candidate ->
-            runCatching { candidate.method.disableSurfaceSecure() }
+            runCatching { candidate.method.disableSurfaceSecure() }.onSuccess { applied++ }
         }
+
+        check(applied > 0) { "Enable screenshots: no secure flag target could be patched" }
     }
 }
